@@ -1,0 +1,3503 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Abas script — منصة وحافظة سكربتات روبلكس</title>
+  <style>
+    /* =========================================================================
+       1. المتغيرات والألوان الأساسية للواجهة الزجاجية الداكنة (#0b1120)
+       ========================================================================= */
+    :root {
+      --bg-base: #0b1120;
+      --bg-panel: rgba(15, 23, 42, 0.9);
+      --bg-card: rgba(20, 30, 54, 0.88);
+      --bg-input: rgba(8, 13, 26, 0.96);
+      --bg-editor: #070b16;
+      --bg-gutter: #0a101f;
+      --border-soft: rgba(148, 163, 184, 0.16);
+      --border-accent: rgba(34, 211, 238, 0.42);
+      --text-main: #f8fafc;
+      --text-sub: #cbd5e1;
+      --text-muted: #94a3b8;
+      --cyan: #22d3ee;
+      --cyan-dark: #06b6d4;
+      --indigo: #818cf8;
+      --emerald: #34d399;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+      --radius-xl: 18px;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --font-ui: system-ui, -apple-system, "Segoe UI", Tahoma, "Noto Kufi Arabic", "Cairo", sans-serif;
+      --font-code: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      font-family: var(--font-ui);
+      line-height: 1.6;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(circle at 14% 10%, rgba(34, 211, 238, 0.12), transparent 40%),
+        radial-gradient(circle at 86% 88%, rgba(129, 140, 248, 0.14), transparent 44%),
+        linear-gradient(to right, rgba(148, 163, 184, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px;
+    }
+
+    .app-root {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 14px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @keyframes popIn {
+      from {
+        opacity: 0;
+        transform: translate3d(0, 6px, 0);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+      }
+    }
+
+    .fade-in {
+      animation: popIn 0.18s ease-out both;
+    }
+
+    /* =========================================================================
+       2. شريط التنقل العلوي (.topbar)
+       ========================================================================= */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(11, 17, 32, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .topbar-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+    }
+
+    .brand-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: transparent;
+      border: 0;
+      padding: 0;
+      color: inherit;
+      cursor: pointer;
+      text-align: right;
+    }
+
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.2), rgba(129, 140, 248, 0.28));
+      border: 1px solid var(--border-accent);
+      display: grid;
+      place-items: center;
+      color: var(--cyan);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.08rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .brand-title .accent {
+      color: var(--cyan);
+      font-family: var(--font-code);
+    }
+
+    .badge-pill {
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(34, 211, 238, 0.14);
+      color: var(--cyan);
+      border: 1px solid rgba(34, 211, 238, 0.3);
+    }
+
+    .nav-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: var(--radius-md);
+      background: rgba(20, 30, 54, 0.88);
+      border: 1px solid var(--border-soft);
+      color: var(--text-sub);
+      font-family: inherit;
+      font-size: 0.81rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .nav-btn:hover {
+      color: var(--text-main);
+      border-color: rgba(34, 211, 238, 0.35);
+    }
+
+    .nav-btn.active {
+      color: #ffffff;
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.26), rgba(129, 140, 248, 0.3));
+      border-color: var(--cyan);
+    }
+
+    .account-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: var(--radius-md);
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.79rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+
+    .account-chip:hover {
+      border-color: var(--cyan);
+    }
+
+    .account-avatar-mini {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 0.7rem;
+      font-weight: 900;
+      color: #041018;
+      background: var(--cyan);
+      flex-shrink: 0;
+    }
+
+    /* =========================================================================
+       3. الأزرار والبطاقات والشارات
+       ========================================================================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 15px;
+      min-height: 38px;
+      border-radius: var(--radius-md);
+      border: 1px solid transparent;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.13s ease, box-shadow 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      color: #031018;
+      background: linear-gradient(135deg, #22d3ee 0%, #06b6d4 55%, #6366f1 100%);
+      box-shadow: 0 4px 16px rgba(6, 182, 212, 0.24);
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 6px 22px rgba(34, 211, 238, 0.36);
+    }
+
+    .btn-emerald {
+      color: #021710;
+      background: linear-gradient(135deg, #34d399 0%, #10b981 100%);
+      box-shadow: 0 4px 16px rgba(16, 185, 129, 0.22);
+    }
+
+    .btn-emerald:hover {
+      box-shadow: 0 6px 22px rgba(52, 211, 153, 0.34);
+    }
+
+    .btn-fix-error {
+      color: #1f080e;
+      background: linear-gradient(135deg, #fbbf24 0%, #fb7185 100%);
+      box-shadow: 0 4px 18px rgba(251, 113, 133, 0.35);
+    }
+
+    .btn-fix-error:hover {
+      box-shadow: 0 6px 24px rgba(251, 191, 36, 0.48);
+    }
+
+    .btn-secondary {
+      color: var(--text-main);
+      background: rgba(30, 41, 59, 0.92);
+      border-color: rgba(148, 163, 184, 0.24);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--cyan);
+    }
+
+    .btn-danger {
+      color: #fda4af;
+      background: rgba(244, 63, 94, 0.14);
+      border-color: rgba(244, 63, 94, 0.32);
+    }
+
+    .btn-danger:hover {
+      background: rgba(244, 63, 94, 0.24);
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      min-height: 32px;
+      font-size: 0.74rem;
+      border-radius: 8px;
+    }
+
+    .btn-lg {
+      padding: 11px 18px;
+      min-height: 44px;
+      font-size: 0.9rem;
+      border-radius: var(--radius-lg);
+    }
+
+    .panel-card {
+      background: var(--bg-panel);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-xl);
+      box-shadow: 0 12px 32px rgba(2, 6, 23, 0.45);
+    }
+
+    .main-content {
+      flex: 1;
+      padding: 18px 0 38px;
+    }
+
+    .type-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .type-empty {
+      background: rgba(148, 163, 184, 0.15);
+      color: #e2e8f0;
+      border-color: rgba(148, 163, 184, 0.3);
+    }
+
+    .type-server {
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+      border-color: rgba(56, 189, 248, 0.36);
+    }
+
+    .type-local {
+      background: rgba(52, 211, 153, 0.16);
+      color: #6ee7b7;
+      border-color: rgba(52, 211, 153, 0.36);
+    }
+
+    .type-module {
+      background: rgba(192, 132, 252, 0.16);
+      color: #d8b4fe;
+      border-color: rgba(192, 132, 252, 0.36);
+    }
+
+    /* =========================================================================
+       4. البطاقة الترحيبية (.hero-showcase) وأزرار النوع السريعة (.quick-type-btn)
+       ========================================================================= */
+    .hero-showcase {
+      padding: 18px;
+      margin-bottom: 16px;
+      display: grid;
+      grid-template-columns: 1.5fr 0.85fr;
+      gap: 16px;
+      align-items: center;
+      border-color: rgba(34, 211, 238, 0.25);
+    }
+
+    @media (max-width: 880px) {
+      .hero-showcase {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .hero-showcase h1 {
+      margin: 0 0 6px;
+      font-size: clamp(1.18rem, 2.2vw, 1.55rem);
+      font-weight: 900;
+    }
+
+    .hero-showcase h1 span {
+      color: var(--cyan);
+      font-family: var(--font-code);
+    }
+
+    .hero-showcase p {
+      margin: 0 0 12px;
+      color: var(--text-sub);
+      font-size: 0.86rem;
+    }
+
+    .hero-art-box {
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 1px solid rgba(34, 211, 238, 0.24);
+      background: #070c18;
+    }
+
+    .hero-art-box svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .quick-types-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 920px) {
+      .quick-types-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 480px) {
+      .quick-types-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .quick-type-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 13px;
+      border-radius: var(--radius-lg);
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      color: var(--text-main);
+      font-family: inherit;
+      text-align: right;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.16s ease;
+    }
+
+    .quick-type-btn:hover {
+      transform: translateY(-2px);
+      border-color: var(--cyan);
+    }
+
+    .qt-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    /* =========================================================================
+       5. شريط التصفية والأقسام (.filter-bar) وشبكة البطاقات (.cards-grid)
+       ========================================================================= */
+    .filter-bar {
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .tabs-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tab-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 11px;
+      min-height: 34px;
+      border-radius: 9px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border-soft);
+      color: var(--text-sub);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .tab-pill:hover {
+      color: var(--text-main);
+      border-color: rgba(34, 211, 238, 0.35);
+    }
+
+    .tab-pill.active {
+      background: rgba(34, 211, 238, 0.18);
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .tab-count {
+      font-family: var(--font-code);
+      font-size: 0.68rem;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.16);
+      color: var(--text-main);
+    }
+
+    .search-wrap {
+      min-width: 200px;
+      flex: 0 1 260px;
+    }
+
+    @media (max-width: 640px) {
+      .search-wrap {
+        flex: 1 1 100%;
+      }
+    }
+
+    .field-input {
+      width: 100%;
+      padding: 9px 12px;
+      min-height: 38px;
+      border-radius: var(--radius-md);
+      background: var(--bg-input);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.84rem;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .field-input:focus {
+      outline: none;
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.14);
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    @media (max-width: 1024px) {
+      .cards-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .cards-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .script-item-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+
+    .script-item-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(34, 211, 238, 0.36);
+    }
+
+    .card-meta-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .script-item-card h3 {
+      margin: 0 0 3px;
+      font-size: 0.98rem;
+      font-weight: 900;
+    }
+
+    .card-author {
+      font-size: 0.75rem;
+      color: var(--cyan);
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .card-code-box {
+      margin: 0;
+      padding: 10px 12px;
+      border-radius: 9px;
+      background: #060a14;
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      font-family: var(--font-code);
+      font-size: 0.74rem;
+      line-height: 1.5;
+      color: #cbd5e1;
+      direction: ltr;
+      text-align: left;
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      -webkit-box-orient: vertical;
+      white-space: pre;
+      min-height: 74px;
+    }
+
+    .card-actions-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(148, 163, 184, 0.1);
+    }
+
+    /* =========================================================================
+       6. محرر روبلكس الذكي (.editor-layout) وزر "تعديل خطا"
+       ========================================================================= */
+    .editor-top-bar {
+      padding: 14px 18px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .editor-layout {
+      display: grid;
+      grid-template-columns: 1.9fr 0.92fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    @media (max-width: 1024px) {
+      .editor-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .box-pad {
+      padding: 16px;
+    }
+
+    @media (max-width: 560px) {
+      .box-pad {
+        padding: 13px;
+      }
+    }
+
+    .type-picker-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 700px) {
+      .type-picker-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .type-choice-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+      padding: 9px 11px;
+      border-radius: var(--radius-md);
+      background: rgba(8, 13, 26, 0.9);
+      border: 1px solid var(--border-soft);
+      color: var(--text-sub);
+      font-family: inherit;
+      text-align: right;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .type-choice-btn:hover {
+      border-color: rgba(34, 211, 238, 0.4);
+      color: var(--text-main);
+    }
+
+    .type-choice-btn.selected {
+      background: rgba(34, 211, 238, 0.14);
+      border-color: var(--cyan);
+      color: #ffffff;
+    }
+
+    .fields-row-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 760px) {
+      .fields-row-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .form-col {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .form-col label {
+      font-size: 0.77rem;
+      font-weight: 800;
+      color: var(--text-sub);
+    }
+
+    .welcome-config-card {
+      padding: 11px 13px;
+      margin-bottom: 12px;
+      border-radius: var(--radius-lg);
+      background: rgba(6, 11, 22, 0.85);
+      border: 1px solid rgba(34, 211, 238, 0.2);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .welcome-fields-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.6fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 640px) {
+      .welcome-fields-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .checks-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.77rem;
+      font-weight: 700;
+      color: var(--text-sub);
+      cursor: pointer;
+    }
+
+    .check-label input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--cyan-dark);
+      cursor: pointer;
+    }
+
+    .quick-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 10px;
+      background: #0c1324;
+      border: 1px solid var(--border-soft);
+      border-bottom: 0;
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    }
+
+    .quick-chip {
+      padding: 5px 9px;
+      border-radius: 6px;
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      color: var(--cyan);
+      font-family: var(--font-code);
+      font-size: 0.71rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .quick-chip:hover {
+      background: rgba(34, 211, 238, 0.18);
+      border-color: var(--cyan);
+      color: #ffffff;
+    }
+
+    .code-ide-box {
+      position: relative;
+      display: flex;
+      height: 390px;
+      background: var(--bg-editor);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+      overflow: hidden;
+      direction: ltr;
+      text-align: left;
+    }
+
+    .code-ide-box:focus-within {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.14);
+    }
+
+    .line-gutter {
+      width: 46px;
+      flex-shrink: 0;
+      padding: 12px 7px;
+      background: var(--bg-gutter);
+      border-right: 1px solid rgba(148, 163, 184, 0.12);
+      color: #64748b;
+      font-family: var(--font-code);
+      font-size: 13px;
+      line-height: 1.65;
+      text-align: right;
+      user-select: none;
+      overflow: hidden;
+      white-space: pre;
+    }
+
+    .code-stage {
+      position: relative;
+      flex: 1;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .active-line-highlight {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 21.45px;
+      top: 12px;
+      background: rgba(34, 211, 238, 0.06);
+      border-top: 1px solid rgba(34, 211, 238, 0.12);
+      border-bottom: 1px solid rgba(34, 211, 238, 0.12);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .code-hl-layer,
+    .code-ta-layer {
+      position: absolute;
+      inset: 0;
+      margin: 0;
+      padding: 12px 14px;
+      width: 100%;
+      height: 100%;
+      font-family: var(--font-code);
+      font-size: 13px;
+      line-height: 1.65;
+      tab-size: 4;
+      white-space: pre;
+      overflow: auto;
+      border: 0;
+      letter-spacing: normal;
+      word-spacing: normal;
+    }
+
+    .code-hl-layer {
+      pointer-events: none;
+      color: #e2e8f0;
+      z-index: 1;
+    }
+
+    .code-ta-layer {
+      z-index: 2;
+      background: transparent;
+      color: transparent;
+      caret-color: #22d3ee;
+      resize: none;
+      outline: none;
+    }
+
+    .code-ta-layer::selection {
+      background: rgba(34, 211, 238, 0.28);
+      color: transparent;
+    }
+
+    .tok-kw { color: #f472b6; font-weight: 700; }
+    .tok-rbx { color: #38bdf8; font-weight: 700; }
+    .tok-fn { color: #fbbf24; }
+    .tok-str { color: #4ade80; }
+    .tok-num { color: #a78bfa; }
+    .tok-bool { color: #fb7185; font-weight: 700; }
+    .tok-com { color: #64748b; font-style: italic; }
+
+    .ac-menu {
+      position: absolute;
+      z-index: 30;
+      min-width: 245px;
+      max-width: 340px;
+      max-height: 210px;
+      overflow-y: auto;
+      background: #0c1426;
+      border: 1px solid var(--cyan);
+      border-radius: var(--radius-md);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.85);
+      padding: 4px;
+      font-family: var(--font-code);
+      font-size: 12px;
+      direction: ltr;
+      text-align: left;
+    }
+
+    .ac-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 9px;
+      border-radius: 7px;
+      color: #e2e8f0;
+      cursor: pointer;
+    }
+
+    .ac-option:hover,
+    .ac-option.selected {
+      background: rgba(34, 211, 238, 0.24);
+      color: #ffffff;
+    }
+
+    .ac-badge {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: rgba(34, 211, 238, 0.16);
+      color: var(--cyan);
+      margin-right: 5px;
+    }
+
+    .ac-note {
+      font-family: var(--font-ui);
+      font-size: 10.5px;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: rgba(99, 102, 241, 0.24);
+      color: #c7d2fe;
+      flex-shrink: 0;
+    }
+
+    .lint-bar {
+      margin-top: 10px;
+      padding: 10px 13px;
+      border-radius: var(--radius-md);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+
+    .lint-bar.ok {
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.34);
+      color: #6ee7b7;
+    }
+
+    .lint-bar.err {
+      background: rgba(244, 63, 94, 0.15);
+      border: 1px solid rgba(244, 63, 94, 0.42);
+      color: #fda4af;
+    }
+
+    .fix-report-box {
+      margin-top: 8px;
+      padding: 9px 12px;
+      border-radius: var(--radius-md);
+      background: rgba(34, 211, 238, 0.1);
+      border: 1px solid rgba(34, 211, 238, 0.32);
+      color: #cffafe;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .editor-footer-row {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-soft);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .preset-card {
+      padding: 11px;
+      border-radius: var(--radius-md);
+      background: rgba(8, 12, 24, 0.86);
+      border: 1px solid var(--border-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .preset-card h4 {
+      margin: 0;
+      font-size: 0.84rem;
+      font-weight: 800;
+    }
+
+    .preset-card p {
+      margin: 0;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    /* =========================================================================
+       7. واجهة الزائر للمشاركة (.visitor-top-head + .readonly-box)
+       ========================================================================= */
+    .share-banner {
+      padding: 13px 16px;
+      margin-bottom: 14px;
+      border-radius: var(--radius-lg);
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.36);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .visitor-welcome-card {
+      padding: 13px 16px;
+      margin-bottom: 14px;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.12), rgba(129, 140, 248, 0.15));
+      border: 1px solid rgba(34, 211, 238, 0.32);
+    }
+
+    .visitor-top-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .readonly-box {
+      display: flex;
+      min-height: 310px;
+      max-height: 520px;
+      background: var(--bg-editor);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      direction: ltr;
+      text-align: left;
+    }
+
+    .readonly-code {
+      margin: 0;
+      padding: 12px 14px;
+      flex: 1;
+      overflow: auto;
+      font-family: var(--font-code);
+      font-size: 13px;
+      line-height: 1.65;
+      white-space: pre;
+      color: #e2e8f0;
+    }
+
+    /* =========================================================================
+       8. النوافذ المنبثقة (.modal-backdrop > .modal-card) والإشعارات (.toast-stack)
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(2, 6, 15, 0.8);
+      backdrop-filter: blur(6px);
+      display: grid;
+      place-items: center;
+      padding: 14px;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 420px;
+      padding: 20px;
+      animation: popIn 0.18s ease both;
+    }
+
+    .provider-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .provider-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 12px;
+      min-height: 42px;
+      border-radius: var(--radius-md);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.13s ease, box-shadow 0.15s ease;
+    }
+
+    .provider-btn:active {
+      transform: scale(0.98);
+    }
+
+    .provider-google {
+      background: #ffffff;
+      color: #1f2937;
+      border: 1px solid #d1d5db;
+    }
+
+    .provider-apple {
+      background: #000000;
+      color: #ffffff;
+      border: 1px solid #374151;
+    }
+
+    .provider-btn.active-provider {
+      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.45);
+    }
+
+    .toast-stack {
+      position: fixed;
+      bottom: 18px;
+      left: 18px;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 340px;
+      pointer-events: none;
+    }
+
+    .toast-msg {
+      pointer-events: auto;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(10, 16, 30, 0.96);
+      border: 1px solid var(--border-accent);
+      color: var(--text-main);
+      font-size: 0.8rem;
+      font-weight: 800;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65);
+      animation: popIn 0.18s ease both;
+    }
+
+    .toast-msg.success {
+      border-color: rgba(16, 185, 129, 0.55);
+      color: #a7f3d0;
+    }
+
+    .toast-msg.error {
+      border-color: rgba(244, 63, 94, 0.55);
+      color: #fecdd3;
+    }
+
+    .site-footer {
+      padding: 16px 0;
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border-soft);
+      background: rgba(7, 11, 22, 0.78);
+    }
+
+    /* =========================================================================
+       9. قواعد التجاوب المتكاملة (موبايل / تابلت / آيباد / كمبيوتر)
+       ========================================================================= */
+    html { -webkit-text-size-adjust: 100%; scroll-padding-top: 76px; }
+    body { padding-bottom: env(safe-area-inset-bottom, 0px); }
+    img, svg, video { max-width: 100%; }
+
+    .container {
+      padding-inline: max(14px, env(safe-area-inset-right, 0px)) max(14px, env(safe-area-inset-left, 0px));
+    }
+
+    @media (pointer: coarse) {
+      .field-input, select.field-input { font-size: 16px; min-height: 44px; }
+      .btn, .nav-btn, .tab-pill, .quick-chip, .type-choice-btn, .account-chip { min-height: 44px; }
+      .btn-sm { min-height: 40px; }
+      .card-actions-grid .btn { padding-inline: 4px; }
+    }
+
+    @media (min-width: 1500px) {
+      .container { max-width: 1440px; }
+      .cards-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    @media (max-width: 1024px) {
+      .code-ide-box { height: min(460px, 60dvh); }
+      .editor-layout aside { order: 2; }
+      #editor-presets-list {
+        max-height: none !important;
+        display: grid !important;
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 720px) {
+      .topbar-inner { gap: 8px; padding: 8px 0; }
+      .brand-mark { width: 36px; height: 36px; }
+      .brand-title { font-size: 1rem; }
+
+      .nav-group {
+        width: 100%;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+        padding-bottom: 2px;
+      }
+      .nav-group::-webkit-scrollbar { display: none; }
+      .nav-btn, .account-chip { flex-shrink: 0; white-space: nowrap; }
+      .account-chip { margin-inline-start: auto; }
+
+      .main-content { padding: 12px 0 28px; }
+      .hero-showcase { padding: 14px; gap: 12px; }
+      .hero-art-box { order: -1; max-height: 150px; }
+      .hero-art-box svg { height: 150px; object-fit: cover; }
+
+      .filter-bar { padding: 10px; }
+      .tabs-row {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        width: 100%;
+        scrollbar-width: none;
+        padding-bottom: 2px;
+      }
+      .tabs-row::-webkit-scrollbar { display: none; }
+      .tab-pill { flex-shrink: 0; white-space: nowrap; }
+      .search-wrap { flex: 1 1 100%; min-width: 0; }
+
+      .cards-grid { grid-template-columns: 1fr; }
+      .card-actions-grid { grid-template-columns: repeat(2, 1fr); }
+
+      .editor-top-bar { padding: 12px; }
+      .editor-layout { gap: 12px; }
+      #editor-presets-list { grid-template-columns: 1fr; }
+      .box-pad { padding: 12px; }
+      .line-gutter { width: 38px; font-size: 12px; padding-inline: 4px; }
+      .code-hl-layer, .code-ta-layer { font-size: 12.5px; padding: 10px; }
+      .code-ide-box { height: min(380px, 55dvh); }
+      .quick-bar { overflow-x: auto; flex-wrap: nowrap; }
+      .quick-chip { flex-shrink: 0; }
+      .ac-menu { max-width: calc(100vw - 80px); }
+
+      .editor-footer-row > div { width: 100%; }
+      .editor-footer-row .btn { flex: 1 1 100%; }
+      .lint-bar { font-size: 0.76rem; }
+
+      .visitor-top-head > div:last-child { width: 100%; }
+      .visitor-top-head .btn-lg { flex: 1 1 100%; }
+      .readonly-box { min-height: 240px; max-height: 60dvh; }
+      .readonly-code { font-size: 12px; }
+
+      .modal-backdrop { align-items: end; padding: 0; }
+      .modal-card {
+        max-width: 100% !important;
+        max-height: 92dvh;
+        overflow-y: auto;
+        border-radius: 18px 18px 0 0;
+        padding-bottom: max(20px, env(safe-area-inset-bottom, 0px));
+      }
+      .toast-stack {
+        left: 12px; right: 12px; max-width: none;
+        bottom: max(14px, env(safe-area-inset-bottom, 0px));
+      }
+    }
+
+    @media (max-width: 380px) {
+      .brand-title .badge-pill { display: none; }
+      .provider-row { grid-template-columns: 1fr; }
+      .card-actions-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-height: 480px) and (orientation: landscape) {
+      .code-ide-box { height: 70dvh; }
+      .topbar { position: static; }
+    }
+
+    @media (hover: none) {
+      .script-item-card:hover, .quick-type-btn:hover { transform: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-root">
+    <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+
+    <!-- =====================================================================
+         الواجهة الرئيسية والحافظة والمحرر (تفتح فوراً بدون أزرار مكررة)
+         ===================================================================== -->
+    <div id="main-shell">
+      <header class="topbar">
+        <div class="container topbar-inner">
+          <button type="button" class="brand-btn" onclick="switchSection('home')">
+            <div class="brand-mark" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M5.5 3.5L20.5 7.5L16.5 22.5L1.5 18.5L5.5 3.5Z" />
+                <rect x="9.8" y="10.2" width="4.2" height="4.2" transform="rotate(14 9.8 10.2)" fill="currentColor" />
+              </svg>
+            </div>
+            <div>
+              <div class="brand-title">
+                <span>Abas <span class="accent">script</span></span>
+                <span class="badge-pill">Luau</span>
+              </div>
+            </div>
+          </button>
+
+          <nav class="nav-group" aria-label="التنقل الرئيسي">
+            <button type="button" id="nav-home" class="nav-btn active" onclick="switchSection('home')">
+              <span>الرئيسية والحافظة (<span id="nav-vault-count">0</span>)</span>
+            </button>
+            <button type="button" id="nav-editor" class="nav-btn" onclick="openNewScriptEditor('empty')">
+              <span>محرر روبلكس</span>
+            </button>
+            <button type="button" id="header-account-btn" class="account-chip" onclick="openAccountModal()">
+              <span id="header-avatar" class="account-avatar-mini">A</span>
+              <span id="header-account-name">تسجيل الدخول</span>
+            </button>
+          </nav>
+        </div>
+      </header>
+
+      <main class="main-content">
+        <div class="container">
+          <!-- =================================================================
+               1. الرئيسية والأقسام وحافظة السكربتات
+               ================================================================= -->
+          <section id="section-home" class="fade-in">
+            <div class="panel-card hero-showcase">
+              <div>
+                <div style="margin-bottom:6px;">
+                  <span id="active-session-badge" class="badge-pill">المطور: Abas</span>
+                </div>
+                <h1>منصة <span>Abas script</span> لسكربتات روبلكس</h1>
+                <p>
+                  اختر نوع السكربت للبدء الفوري، نظّم سكربتاتك في أقسام واضحة، أصلح الأخطاء ورتّب الكود تلقائياً بزر واحد، وشارك روابط نسخ فقط.
+                </p>
+              </div>
+
+              <div class="hero-art-box" aria-hidden="true">
+                <svg viewBox="0 0 400 175" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <rect width="400" height="175" fill="#070c18" />
+                  <circle cx="325" cy="45" r="65" fill="rgba(34,211,238,0.09)" />
+                  <circle cx="80" cy="145" r="70" fill="rgba(129,140,248,0.11)" />
+                  <rect x="24" y="22" width="215" height="130" rx="11" fill="#0d1629" stroke="rgba(34,211,238,0.34)" />
+                  <circle cx="42" cy="39" r="3.8" fill="#fb7185" />
+                  <circle cx="55" cy="39" r="3.8" fill="#fbbf24" />
+                  <circle cx="68" cy="39" r="3.8" fill="#34d399" />
+                  <rect x="42" y="56" width="90" height="6.5" rx="3" fill="#38bdf8" />
+                  <rect x="42" y="71" width="155" height="5.5" rx="2.5" fill="rgba(148,163,184,0.25)" />
+                  <rect x="56" y="84" width="120" height="5.5" rx="2.5" fill="rgba(52,211,153,0.35)" />
+                  <rect x="56" y="97" width="135" height="5.5" rx="2.5" fill="rgba(251,191,36,0.35)" />
+                  <rect x="42" y="110" width="65" height="5.5" rx="2.5" fill="rgba(192,132,252,0.4)" />
+                  <rect x="42" y="125" width="78" height="15" rx="5" fill="rgba(34,211,238,0.18)" stroke="rgba(34,211,238,0.45)" />
+                  <g transform="translate(285, 36) rotate(13)">
+                    <rect width="74" height="74" rx="15" fill="rgba(34,211,238,0.12)" stroke="#22d3ee" stroke-width="2.4" />
+                    <rect x="27" y="27" width="20" height="20" rx="4" fill="#22d3ee" />
+                  </g>
+                  <text x="320" y="142" fill="#cbd5e1" font-size="11.5" font-weight="bold" text-anchor="middle" font-family="sans-serif">Roblox Luau Studio</text>
+                </svg>
+              </div>
+            </div>
+
+            <!-- أزرار الاختيار السريع لأنواع السكربتات (4 أنواع بدون تكرار) -->
+            <div class="quick-types-grid">
+              <button type="button" class="quick-type-btn" onclick="openNewScriptEditor('empty')">
+                <div class="qt-icon" style="background:rgba(148,163,184,0.16); color:#f8fafc; border:1px solid rgba(148,163,184,0.35);">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                  </svg>
+                </div>
+                <div>
+                  <div style="font-size:0.86rem; font-weight:900;">سكربت فارغ</div>
+                  <div style="font-size:0.71rem; color:var(--text-muted);">صفحة نظيفة للكتابة</div>
+                </div>
+              </button>
+
+              <button type="button" class="quick-type-btn" onclick="openNewScriptEditor('server')">
+                <div class="qt-icon" style="background:rgba(56,189,248,0.16); color:#38bdf8; border:1px solid rgba(56,189,248,0.38);">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="2" y="3" width="20" height="7" rx="2" />
+                    <rect x="2" y="14" width="20" height="7" rx="2" />
+                  </svg>
+                </div>
+                <div>
+                  <div style="font-size:0.86rem; font-weight:900; color:#7dd3fc;">Server Script</div>
+                  <div style="font-size:0.71rem; color:var(--text-muted);">قالب السيرفر</div>
+                </div>
+              </button>
+
+              <button type="button" class="quick-type-btn" onclick="openNewScriptEditor('local')">
+                <div class="qt-icon" style="background:rgba(52,211,153,0.16); color:#34d399; border:1px solid rgba(52,211,153,0.38);">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                    <circle cx="12" cy="7" r="4" />
+                  </svg>
+                </div>
+                <div>
+                  <div style="font-size:0.86rem; font-weight:900; color:#6ee7b7;">LocalScript</div>
+                  <div style="font-size:0.71rem; color:var(--text-muted);">قالب اللاعب المحلي</div>
+                </div>
+              </button>
+
+              <button type="button" class="quick-type-btn" onclick="openNewScriptEditor('module')">
+                <div class="qt-icon" style="background:rgba(192,132,252,0.16); color:#c084fc; border:1px solid rgba(192,132,252,0.38);">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="12 2 2 7 12 12 22 7 12 2" />
+                    <polyline points="2 17 12 22 22 17" />
+                  </svg>
+                </div>
+                <div>
+                  <div style="font-size:0.86rem; font-weight:900; color:#d8b4fe;">ModuleScript</div>
+                  <div style="font-size:0.71rem; color:var(--text-muted);">قالب الموديول</div>
+                </div>
+              </button>
+            </div>
+
+            <!-- شريط تصفية الأقسام والبحث -->
+            <div class="panel-card filter-bar">
+              <div class="tabs-row" role="tablist" aria-label="أقسام السكربتات">
+                <button type="button" class="tab-pill active" data-cat="all" onclick="selectCategory('all')">
+                  <span>الكل</span>
+                  <span id="cnt-all" class="tab-count">0</span>
+                </button>
+                <button type="button" class="tab-pill" data-cat="gui" onclick="selectCategory('gui')">
+                  <span>واجهات GUI</span>
+                  <span id="cnt-gui" class="tab-count">0</span>
+                </button>
+                <button type="button" class="tab-pill" data-cat="players" onclick="selectCategory('players')">
+                  <span>اللاعبين</span>
+                  <span id="cnt-players" class="tab-count">0</span>
+                </button>
+                <button type="button" class="tab-pill" data-cat="tools" onclick="selectCategory('tools')">
+                  <span>أنظمة وأدوات</span>
+                  <span id="cnt-tools" class="tab-count">0</span>
+                </button>
+                <button type="button" class="tab-pill" data-cat="welcome" onclick="selectCategory('welcome')">
+                  <span>ترحيب وأحداث</span>
+                  <span id="cnt-welcome" class="tab-count">0</span>
+                </button>
+              </div>
+
+              <div class="search-wrap">
+                <input id="search-input" type="text" class="field-input" placeholder="ابحث باسم السكربت أو المطور..." oninput="renderCardsGrid()" />
+              </div>
+            </div>
+
+            <div id="scripts-cards-grid" class="cards-grid"></div>
+          </section>
+
+          <!-- =================================================================
+               2. محرر روبلكس الذكي (Lua / Luau) + زر "تعديل خطا"
+               ================================================================= -->
+          <section id="section-editor" class="hidden fade-in">
+            <div class="panel-card editor-top-bar">
+              <div>
+                <h2 style="margin:0; font-size:1.06rem; font-weight:900;">محرر روبلكس الذكي (Lua / Luau)</h2>
+                <div id="editor-status-sub" style="font-size:0.76rem; color:var(--cyan); font-weight:700;">إنشاء سكربت جديد</div>
+              </div>
+              <span class="badge-pill">IntelliSense + Auto-Fix</span>
+            </div>
+
+            <div class="editor-layout">
+              <div class="panel-card box-pad">
+                <div class="type-picker-grid">
+                  <button type="button" id="pick-empty" class="type-choice-btn selected" onclick="chooseScriptType('empty', true)">
+                    <span class="type-chip type-empty">سكربت فارغ</span>
+                    <span style="font-size:0.7rem; color:var(--text-muted);">محرر فارغ</span>
+                  </button>
+                  <button type="button" id="pick-server" class="type-choice-btn" onclick="chooseScriptType('server', true)">
+                    <span class="type-chip type-server">Server Script</span>
+                    <span style="font-size:0.7rem; color:var(--text-muted);">قالب السيرفر</span>
+                  </button>
+                  <button type="button" id="pick-local" class="type-choice-btn" onclick="chooseScriptType('local', true)">
+                    <span class="type-chip type-local">LocalScript</span>
+                    <span style="font-size:0.7rem; color:var(--text-muted);">قالب اللاعب</span>
+                  </button>
+                  <button type="button" id="pick-module" class="type-choice-btn" onclick="chooseScriptType('module', true)">
+                    <span class="type-chip type-module">ModuleScript</span>
+                    <span style="font-size:0.7rem; color:var(--text-muted);">قالب الموديول</span>
+                  </button>
+                </div>
+
+                <div class="fields-row-3">
+                  <div class="form-col">
+                    <label for="script-title-inp">اسم السكربت *</label>
+                    <input id="script-title-inp" type="text" class="field-input" placeholder="مثال: سكربت سرعة اللاعب" />
+                  </div>
+                  <div class="form-col">
+                    <label for="script-cat-sel">القسم</label>
+                    <select id="script-cat-sel" class="field-input">
+                      <option value="gui">واجهات GUI</option>
+                      <option value="players">اللاعبين</option>
+                      <option value="tools">أنظمة وأدوات</option>
+                      <option value="welcome">ترحيب وأحداث</option>
+                    </select>
+                  </div>
+                  <div class="form-col">
+                    <label for="script-copy-label-inp">نص زر النسخ للزائر</label>
+                    <input id="script-copy-label-inp" type="text" class="field-input" value="نسخ السكربت" />
+                  </div>
+                </div>
+
+                <div class="welcome-config-card">
+                  <div class="welcome-fields-grid">
+                    <div class="form-col">
+                      <label for="script-author-inp">اسم المطور</label>
+                      <input id="script-author-inp" type="text" class="field-input" value="Abas" />
+                    </div>
+                    <div class="form-col">
+                      <label for="script-welcome-inp">رسالة الترحيب عند فتح الرابط</label>
+                      <input id="script-welcome-inp" type="text" class="field-input" value="مرحباً بك! تم تحميل السكربت عبر منصة Abas script." />
+                    </div>
+                  </div>
+                  <div class="checks-row">
+                    <label class="check-label">
+                      <input id="opt-add-header" type="checkbox" />
+                      <span>إدراج ترويسة ترحيب أعلى الكود عند الحفظ</span>
+                    </label>
+                    <label class="check-label">
+                      <input id="opt-add-notif" type="checkbox" />
+                      <span>إضافة إشعار ترحيب داخل روبلكس (StarterGui)</span>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="quick-bar">
+                  <button type="button" class="quick-chip" onclick="insertSnippet('local Players = game:GetService(&quot;Players&quot;)\n')">Players</button>
+                  <button type="button" class="quick-chip" onclick="insertSnippet('local TweenService = game:GetService(&quot;TweenService&quot;)\n')">TweenService</button>
+                  <button type="button" class="quick-chip" onclick="insertSnippet('local part = Instance.new(&quot;Part&quot;)\npart.Anchored = true\npart.Parent = workspace\n')">Instance.new</button>
+                  <button type="button" class="quick-chip" onclick="insertSnippet('task.wait(1)\n')">task.wait()</button>
+                  <button type="button" class="quick-chip" style="color:#fde68a;" onclick="autoFixAndFormatCode(true)">ترتيب الكود</button>
+                  <button type="button" class="quick-chip" style="color:#fda4af;" onclick="clearCodeEditor()">تفريغ</button>
+                </div>
+
+                <div class="code-ide-box">
+                  <div id="ide-line-numbers" class="line-gutter" aria-hidden="true">1</div>
+                  <div class="code-stage">
+                    <div id="ide-line-bar" class="active-line-highlight" aria-hidden="true"></div>
+                    <pre id="ide-syntax-view" class="code-hl-layer" aria-hidden="true"></pre>
+                    <textarea id="ide-code-input" class="code-ta-layer" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="-- اكتب كود Lua / Luau هنا..."></textarea>
+                    <div id="ide-suggest-menu" class="ac-menu hidden" role="listbox"></div>
+                  </div>
+                </div>
+
+                <!-- شريط فحص الأخطاء الفوري وزر "تعديل خطا" الذي يظهر تلقائياً عند وجود خطأ -->
+                <div id="ide-error-bar" class="lint-bar ok">
+                  <span id="ide-error-text">الكود سليم! لا توجد أخطاء نحوية.</span>
+                  <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                    <button type="button" id="fix-error-btn" class="btn btn-fix-error btn-sm hidden" onclick="autoFixAndFormatCode(false)">
+                      <span>تعديل خطا</span>
+                    </button>
+                    <span id="ide-stats-text" style="font-family:var(--font-code); font-size:0.73rem; color:var(--text-muted);">1 سطر | 0 حرف</span>
+                  </div>
+                </div>
+
+                <div id="fix-report-box" class="fix-report-box hidden"></div>
+
+                <div class="editor-footer-row">
+                  <div style="font-size:0.74rem; color:var(--text-muted);">
+                    إكمال تلقائي فوري مع <code style="color:var(--cyan);">Enter</code> أو <code style="color:var(--cyan);">Tab</code>.
+                  </div>
+                  <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                    <button type="button" class="btn btn-emerald" onclick="downloadCurrentEditorLua()">تحميل .lua</button>
+                    <button type="button" class="btn btn-primary" onclick="saveAndShareLink()">حفظ ومشاركة الرابط</button>
+                  </div>
+                </div>
+              </div>
+
+              <aside class="panel-card box-pad">
+                <h3 style="margin:0 0 4px; font-size:0.95rem; font-weight:900;">قوالب روبلكس الجاهزة</h3>
+                <p style="margin:0 0 10px; font-size:0.74rem; color:var(--text-muted);">إدراج سريع بضغطة واحدة</p>
+                <div id="editor-presets-list" style="display:flex; flex-direction:column; gap:8px; max-height:620px; overflow-y:auto;"></div>
+              </aside>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <!-- =====================================================================
+         واجهة الزائر للمشاركة (قراءة ونسخ وتحميل فقط بدون تعديل)
+         ===================================================================== -->
+    <div id="visitor-shell" class="hidden">
+      <header class="topbar">
+        <div class="container topbar-inner">
+          <div class="brand-btn" style="cursor:default;">
+            <div class="brand-mark" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M5.5 3.5L20.5 7.5L16.5 22.5L1.5 18.5L5.5 3.5Z" />
+                <rect x="9.8" y="10.2" width="4.2" height="4.2" transform="rotate(14 9.8 10.2)" fill="currentColor" />
+              </svg>
+            </div>
+            <div>
+              <div class="brand-title">
+                <span>Abas <span class="accent">script</span></span>
+                <span class="badge-pill">نسخ وتحميل فقط</span>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-secondary btn-sm" onclick="exitVisitorToHome()">
+            <span>العودة إلى الرئيسية</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="main-content">
+        <div class="container">
+          <div id="share-copied-banner" class="share-banner hidden">
+            <div>
+              <strong style="color:#6ee7b7; display:block; font-size:0.88rem;">تم حفظ السكربت وتجهيز رابط المشاركة!</strong>
+              <span style="color:var(--text-sub); font-size:0.78rem;">يظهر للزائر السكربت وزر النسخ والتحميل فقط دون أي تعديل.</span>
+            </div>
+            <button type="button" class="btn btn-emerald btn-sm" onclick="copySharePageLink()">نسخ الرابط</button>
+          </div>
+
+          <div id="visitor-error-card" class="panel-card box-pad hidden" style="text-align:center; padding:38px 18px;">
+            <h2 style="margin:0 0 8px;">رابط السكربت غير صالح</h2>
+            <p style="margin:0 0 16px; color:var(--text-muted); font-size:0.84rem;">تعذر قراءة بيانات السكربت من هذا الرابط.</p>
+            <button type="button" class="btn btn-primary" onclick="exitVisitorToHome()">العودة إلى الرئيسية</button>
+          </div>
+
+          <div id="visitor-script-card" class="panel-card box-pad fade-in">
+            <div class="visitor-welcome-card">
+              <div style="font-size:0.74rem; font-weight:800; color:var(--cyan); margin-bottom:3px;">رسالة الترحيب</div>
+              <div id="v-welcome" style="font-size:0.92rem; font-weight:800; color:#f8fafc;"></div>
+            </div>
+
+            <div class="visitor-top-head">
+              <div>
+                <div style="margin-bottom:5px;">
+                  <span id="v-type-badge" class="type-chip type-server">Server Script</span>
+                </div>
+                <h1 id="v-title" style="margin:0 0 5px; font-size:1.25rem; font-weight:900;"></h1>
+                <div style="display:flex; flex-wrap:wrap; gap:8px; font-size:0.76rem; color:var(--text-muted); font-family:var(--font-code);">
+                  <span id="v-author"></span>
+                  <span>•</span>
+                  <span id="v-lines"></span>
+                  <span>•</span>
+                  <span id="v-date"></span>
+                </div>
+              </div>
+
+              <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                <button type="button" class="btn btn-secondary btn-lg" onclick="downloadVisitorScript()">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="7 10 12 15 17 10" />
+                    <line x1="12" y1="15" x2="12" y2="3" />
+                  </svg>
+                  <span>تحميل .lua</span>
+                </button>
+
+                <button type="button" class="btn btn-emerald btn-lg" onclick="copyVisitorScript()">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                  </svg>
+                  <span id="v-copy-btn-text">نسخ السكربت</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="readonly-box">
+              <div id="v-gutter" class="line-gutter" aria-hidden="true"></div>
+              <pre id="v-code" class="readonly-code"></pre>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- =====================================================================
+         نافذة تسجيل الدخول عبر Google و Apple (.modal-backdrop > .modal-card)
+         ===================================================================== -->
+    <div id="account-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="acc-modal-title">
+      <div class="panel-card modal-card">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px;">
+          <div>
+            <h3 id="acc-modal-title" style="margin:0; font-size:1.02rem; font-weight:900;">حساب المطور في Abas script</h3>
+            <div style="font-size:0.74rem; color:var(--text-muted);">تسجيل الدخول عبر Google أو Apple لحفظ اسمك وجلستك</div>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="closeAccountModal()">إغلاق</button>
+        </div>
+
+        <div class="provider-row">
+          <button type="button" id="prov-btn-google" class="provider-btn provider-google active-provider" onclick="selectAuthProvider('Google')">
+            <svg width="17" height="17" viewBox="0 0 24 24">
+              <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.5-1.14 2.77-2.4 3.62v3.01h3.88c2.27-2.09 3.54-5.17 3.54-9.37z" />
+              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.01c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.21v3.1C3.18 21.3 7.26 24 12 24z" />
+              <path fill="#FBBC05" d="M5.28 14.28c-.24-.72-.38-1.49-.38-2.28s.14-1.56.38-2.28V6.62H1.21A11.97 11.97 0 0 0 0 12c0 1.94.46 3.77 1.21 5.38l4.07-3.1z" />
+              <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.26 0 3.18 2.7 1.21 6.62l4.07 3.1c.95-2.85 3.6-4.97 6.72-4.97z" />
+            </svg>
+            <span>Google</span>
+          </button>
+
+          <button type="button" id="prov-btn-apple" class="provider-btn provider-apple" onclick="selectAuthProvider('Apple')">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M16.365 1.43c0 1.14-.493 2.27-1.177 3.08-.744.9-1.99 1.57-2.987 1.57-.12 0-.23-.02-.3-.03-.01-.06-.04-.22-.04-.39 0-1.15.572-2.27 1.206-2.98.804-.94 2.142-1.64 3.248-1.68.03.13.05.28.05.43zm4.565 15.71c-.03.07-.463 1.58-1.518 3.12-.945 1.34-1.94 2.71-3.43 2.71-1.517 0-1.9-.88-3.63-.88-1.698 0-2.302.91-3.67.91-1.377 0-2.332-1.26-3.428-2.8-1.287-1.82-2.323-4.63-2.323-7.28 0-4.28 2.797-6.55 5.552-6.55 1.448 0 2.675.95 3.6.95.865 0 2.222-1.01 3.902-1.01.613 0 2.886.06 4.374 2.19-.13.09-2.383 1.37-2.383 4.19 0 3.26 2.854 4.42 2.955 4.45z" />
+            </svg>
+            <span>Apple</span>
+          </button>
+        </div>
+
+        <form onsubmit="submitAccountSession(event)" style="display:flex; flex-direction:column; gap:11px;">
+          <div class="form-col">
+            <label for="acc-name-inp">الاسم الظاهر للمطور</label>
+            <input id="acc-name-inp" type="text" class="field-input" placeholder="مثال: Abas" required />
+          </div>
+
+          <div class="form-col">
+            <label for="acc-email-inp">البريد الإلكتروني للحساب</label>
+            <input id="acc-email-inp" type="email" class="field-input" placeholder="name@example.com" required />
+          </div>
+
+          <div class="form-col">
+            <label>لون الشارة</label>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="tab-pill active" data-color="#22d3ee" onclick="pickAvatarColor('#22d3ee', this)">سماوي</button>
+              <button type="button" class="tab-pill" data-color="#34d399" onclick="pickAvatarColor('#34d399', this)">زمردي</button>
+              <button type="button" class="tab-pill" data-color="#c084fc" onclick="pickAvatarColor('#c084fc', this)">بنفسجي</button>
+              <button type="button" class="tab-pill" data-color="#fbbf24" onclick="pickAvatarColor('#fbbf24', this)">ذهبي</button>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:8px; margin-top:4px;">
+            <button type="submit" id="acc-submit-btn" class="btn btn-primary" style="flex:1;">متابعة عبر Google</button>
+            <button type="button" class="btn btn-danger" onclick="signOutAccountSession()">خروج</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- نافذة تأكيد الحذف -->
+    <div id="confirm-delete-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+      <div class="panel-card modal-card" style="max-width:360px; text-align:center;">
+        <h3 style="margin:0 0 6px; font-size:1rem; font-weight:900;">حذف السكربت؟</h3>
+        <p style="margin:0 0 16px; font-size:0.8rem; color:var(--text-muted);">سيتم حذف السكربت من الحافظة.</p>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn btn-secondary" style="flex:1;" onclick="cancelDeleteAction()">إلغاء</button>
+          <button type="button" class="btn btn-danger" style="flex:1;" onclick="executeDeleteAction()">تأكيد الحذف</button>
+        </div>
+      </div>
+    </div>
+
+    <footer class="site-footer">
+      <div class="container">
+        <strong>Abas script</strong> — منصة وحافظة سكربتات روبلكس (Lua / Luau)
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =======================================================================
+         1. الثوابت والبيانات الأولية
+         ======================================================================= */
+      const VAULT_STORAGE_KEY = "abas_script_vault_v3";
+      const ACCOUNT_STORAGE_KEY = "abas_script_account_v3";
+      const SHARE_HASH_PREFIX = "#s=";
+
+      const TYPE_META = {
+        empty: { label: "سكربت فارغ", badge: "type-empty", code: "" },
+        server: {
+          label: "Server Script",
+          badge: "type-server",
+          code:
+            'local Players = game:GetService("Players")\n' +
+            'local ReplicatedStorage = game:GetService("ReplicatedStorage")\n\n' +
+            "Players.PlayerAdded:Connect(function(player)\n" +
+            '\tprint("[Server] انضم اللاعب:", player.Name)\n' +
+            "end)\n"
+        },
+        local: {
+          label: "LocalScript",
+          badge: "type-local",
+          code:
+            'local Players = game:GetService("Players")\n' +
+            'local UserInputService = game:GetService("UserInputService")\n' +
+            "local LocalPlayer = Players.LocalPlayer\n\n" +
+            'print("[LocalScript] يعمل لدى اللاعب:", LocalPlayer.Name)\n'
+        },
+        module: {
+          label: "ModuleScript",
+          badge: "type-module",
+          code:
+            "local Module = {}\n\n" +
+            "function Module.Greet(name)\n" +
+            '\treturn "مرحباً " .. tostring(name)\n' +
+            "end\n\n" +
+            "return Module\n"
+        }
+      };
+
+      const CAT_LABELS = {
+        gui: "واجهات GUI",
+        players: "اللاعبين",
+        tools: "أنظمة وأدوات",
+        welcome: "ترحيب وأحداث"
+      };
+
+      const INITIAL_SCRIPTS = [
+        {
+          id: "scr_welcome_1",
+          title: "إشعار ترحيب فوري للاعب",
+          scriptType: "local",
+          category: "welcome",
+          author: "Abas",
+          copyLabel: "نسخ سكربت الترحيب",
+          welcomeMessage: "أهلاً بك! تم تحميل سكربت الترحيب بنجاح عبر Abas script.",
+          updatedAt: Date.now() - 3600000,
+          code:
+            'local StarterGui = game:GetService("StarterGui")\n' +
+            "pcall(function()\n" +
+            '\tStarterGui:SetCore("SendNotification", {\n' +
+            '\t\tTitle = "Abas script",\n' +
+            '\t\tText = "مرحباً بك في اللعبة!",\n' +
+            '\t\tDuration = 5\n' +
+            "\t})\n" +
+            "end)\n"
+        },
+        {
+          id: "scr_players_2",
+          title: "تحكم سرعة اللاعب والقفز",
+          scriptType: "local",
+          category: "players",
+          author: "Abas",
+          copyLabel: "نسخ سكربت اللاعب",
+          welcomeMessage: "مرحباً بك! تم تجهيز سكربت التحكم بالسرعة والقفز.",
+          updatedAt: Date.now() - 7200000,
+          code:
+            'local Players = game:GetService("Players")\n' +
+            "local player = Players.LocalPlayer\n" +
+            "local char = player.Character or player.CharacterAdded:Wait()\n" +
+            'local hum = char:WaitForChild("Humanoid")\n' +
+            "hum.WalkSpeed = 40\n" +
+            "hum.JumpPower = 80\n"
+        },
+        {
+          id: "scr_gui_3",
+          title: "واجهة زر تفاعلية ScreenGui",
+          scriptType: "local",
+          category: "gui",
+          author: "Abas",
+          copyLabel: "نسخ سكربت الواجهة",
+          welcomeMessage: "مرحباً بك! سكربت واجهة GUI جاهز للنسخ والتشغيل.",
+          updatedAt: Date.now() - 10800000,
+          code:
+            'local Players = game:GetService("Players")\n' +
+            'local gui = Instance.new("ScreenGui")\n' +
+            'gui.Name = "AbasGui"\n' +
+            'gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")\n'
+        },
+        {
+          id: "scr_tools_4",
+          title: "إنشاء RemoteEvent وتواصل السيرفر",
+          scriptType: "server",
+          category: "tools",
+          author: "Abas",
+          copyLabel: "نسخ سكربت السيرفر",
+          welcomeMessage: "مرحباً بك! سكربت السيرفر جاهز للنسخ والتشغيل.",
+          updatedAt: Date.now() - 14400000,
+          code:
+            'local ReplicatedStorage = game:GetService("ReplicatedStorage")\n' +
+            'local remote = Instance.new("RemoteEvent")\n' +
+            'remote.Name = "AbasRemoteEvent"\n' +
+            "remote.Parent = ReplicatedStorage\n"
+        }
+      ];
+
+      const PRESET_SNIPPETS = [
+        {
+          title: "إشعار StarterGui",
+          desc: "إظهار إشعار ترحيب داخل روبلكس.",
+          code:
+            'local StarterGui = game:GetService("StarterGui")\npcall(function()\n\tStarterGui:SetCore("SendNotification", {\n\t\tTitle = "Abas script",\n\t\tText = "تم التفعيل بنجاح!",\n\t\tDuration = 4\n\t})\nend)\n'
+        },
+        {
+          title: "دخول اللاعبين (PlayerAdded)",
+          desc: "تنفيذ كود عند انضمام لاعب إلى السيرفر.",
+          code:
+            'local Players = game:GetService("Players")\nPlayers.PlayerAdded:Connect(function(plr)\n\tprint("انضم اللاعب:", plr.Name)\nend)\n'
+        },
+        {
+          title: "تحريك واجهة TweenService",
+          desc: "تحريك عنصر واجهة بسلاسة.",
+          code:
+            'local TweenService = game:GetService("TweenService")\nlocal info = TweenInfo.new(0.4, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)\nlocal tween = TweenService:Create(frame, info, { Position = UDim2.new(0.5, 0, 0.5, 0) })\ntween:Play()\n'
+        },
+        {
+          title: "منع الخمول Anti-AFK",
+          desc: "منع فصل اللاعب عند التوقف الطويل.",
+          code:
+            'local Players = game:GetService("Players")\nlocal VirtualUser = game:GetService("VirtualUser")\nPlayers.LocalPlayer.Idled:Connect(function()\n\tVirtualUser:CaptureController()\n\tVirtualUser:ClickButton2(Vector2.new())\nend)\n'
+        }
+      ];
+
+      const LUAU_API_SUGGESTIONS = [
+        { token: 'game:GetService("Players")', kind: "Service", note: "خدمة اللاعبين" },
+        { token: 'game:GetService("ReplicatedStorage")', kind: "Service", note: "التخزين المشترك" },
+        { token: 'game:GetService("ServerScriptService")', kind: "Service", note: "سكربتات السيرفر" },
+        { token: 'game:GetService("Workspace")', kind: "Service", note: "عالم اللعبة" },
+        { token: 'game:GetService("TweenService")', kind: "Service", note: "التحريك السلس" },
+        { token: 'game:GetService("UserInputService")', kind: "Service", note: "إدخال الأزرار" },
+        { token: 'game:GetService("RunService")', kind: "Service", note: "حلقة الإطارات" },
+        { token: 'game:GetService("StarterGui")', kind: "Service", note: "الواجهات والإشعارات" },
+        { token: 'game:GetService("DataStoreService")', kind: "Service", note: "حفظ البيانات" },
+        { token: 'Instance.new("Part")', kind: "Class", note: "إنشاء مجسم" },
+        { token: 'Instance.new("Folder")', kind: "Class", note: "إنشاء مجلد" },
+        { token: 'Instance.new("RemoteEvent")', kind: "Class", note: "حدث تواصل" },
+        { token: 'Instance.new("ScreenGui")', kind: "UI", note: "واجهة شاشة" },
+        { token: 'Instance.new("Frame")', kind: "UI", note: "إطار واجهة" },
+        { token: 'Instance.new("TextButton")', kind: "UI", note: "زر واجهة" },
+        { token: "Players.LocalPlayer", kind: "Prop", note: "اللاعب المحلي" },
+        { token: "Players.PlayerAdded:Connect(function(player)\n\t\nend)", kind: "Event", note: "دخول لاعب" },
+        { token: "task.wait(1)", kind: "Task", note: "انتظار بالثواني" },
+        { token: "task.spawn(function()\n\t\nend)", kind: "Task", note: "تشغيل متوازي" },
+        { token: "Vector3.new(0, 10, 0)", kind: "Type", note: "متجه 3D" },
+        { token: "CFrame.new(0, 10, 0)", kind: "Type", note: "موضع واتجاه" },
+        { token: "UDim2.new(0.5, 0, 0.5, 0)", kind: "Type", note: "حجم وموقع نسبي" },
+        { token: "Color3.fromRGB(34, 211, 238)", kind: "Type", note: "لون RGB" },
+        { token: 'WaitForChild("")', kind: "Method", note: "انتظار عنصر" },
+        { token: 'FindFirstChild("")', kind: "Method", note: "بحث عن عنصر" },
+        { token: "pcall(function()\n\t\nend)", kind: "Func", note: "حماية من الأخطاء" },
+        { token: "require()", kind: "Func", note: "استدعاء ModuleScript" },
+        { token: "local function ", kind: "Keyword", note: "تعريف دالة محلية" }
+      ];
+
+      const state = {
+        scripts: [],
+        activeCategory: "all",
+        selectedType: "empty",
+        editingId: null,
+        pendingDeleteId: null,
+        visitorData: null,
+        ideReady: false,
+        account: {
+          signedIn: false,
+          provider: "Google",
+          name: "Abas",
+          email: "",
+          avatarColor: "#22d3ee"
+        },
+        authProviderChoice: "Google",
+        avatarColorChoice: "#22d3ee"
+      };
+
+      /* =======================================================================
+         2. أدوات مساعدة آمنة (Toast, Clipboard, Base64 URL, .lua Download)
+         ======================================================================= */
+      function notify(msg, type) {
+        try {
+          const stack = document.getElementById("toast-stack");
+          if (!stack) return;
+          const item = document.createElement("div");
+          item.className = "toast-msg" + (type ? " " + type : "");
+          item.textContent = msg;
+          stack.appendChild(item);
+          setTimeout(function () {
+            if (item && item.parentNode) item.parentNode.removeChild(item);
+          }, 2600);
+        } catch (_e) {}
+      }
+
+      function escapeHtml(s) {
+        return String(s == null ? "" : s)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function copyToClipboard(text) {
+        const val = String(text || "");
+        try {
+          if (navigator && navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(val).catch(function () {
+              fallbackCopyText(val);
+            });
+            return true;
+          }
+        } catch (_e) {}
+        return fallbackCopyText(val);
+      }
+
+      function fallbackCopyText(val) {
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = val;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          return true;
+        } catch (_e) {
+          return false;
+        }
+      }
+
+      function packSharePayload(scr) {
+        try {
+          const json = JSON.stringify({
+            t: scr.title || "سكربت روبلكس",
+            st: scr.scriptType || "empty",
+            c: scr.category || "tools",
+            a: scr.author || "Abas",
+            b: scr.copyLabel || "نسخ السكربت",
+            w: scr.welcomeMessage || "مرحباً بك في Abas script!",
+            x: scr.code || "",
+            d: scr.updatedAt || Date.now()
+          });
+          const bytes = new TextEncoder().encode(json);
+          let bin = "";
+          for (let i = 0; i < bytes.length; i++) {
+            bin += String.fromCharCode(bytes[i]);
+          }
+          return encodeURIComponent(btoa(bin));
+        } catch (_e) {
+          return "";
+        }
+      }
+
+      function unpackSharePayload(encoded) {
+        if (!encoded) return null;
+        try {
+          const bin = atob(decodeURIComponent(encoded));
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) {
+            bytes[i] = bin.charCodeAt(i);
+          }
+          const obj = JSON.parse(new TextDecoder().decode(bytes));
+          if (!obj || typeof obj.x !== "string") return null;
+          return {
+            title: String(obj.t || "سكربت روبلكس"),
+            scriptType: TYPE_META[obj.st] ? obj.st : "empty",
+            category: CAT_LABELS[obj.c] ? obj.c : "tools",
+            author: String(obj.a || "Abas"),
+            copyLabel: String(obj.b || "نسخ السكربت"),
+            welcomeMessage: String(obj.w || "مرحباً بك في Abas script!"),
+            code: obj.x,
+            updatedAt: Number(obj.d || Date.now())
+          };
+        } catch (_e) {
+          return null;
+        }
+      }
+
+      function saveLuaFile(title, code) {
+        try {
+          const base =
+            String(title || "Abas_Script")
+              .trim()
+              .replace(/[^a-zA-Z0-9\u0600-\u06FF_-]+/g, "_")
+              .replace(/^_+|_+$/g, "") || "Abas_Script";
+          const fileName = base + ".lua";
+          const blob = new Blob([String(code || "")], { type: "text/plain;charset=utf-8" });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          link.href = url;
+          link.download = fileName;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          setTimeout(function () {
+            URL.revokeObjectURL(url);
+          }, 1500);
+          notify("تم تحميل الملف: " + fileName, "success");
+        } catch (_e) {
+          notify("تعذر تحميل الملف.", "error");
+        }
+      }
+
+      /* =======================================================================
+         3. التخزين وإدارة الحساب (Google / Apple)
+         ======================================================================= */
+      function loadStoredState() {
+        try {
+          const rawVault = localStorage.getItem(VAULT_STORAGE_KEY);
+          if (rawVault === null) {
+            state.scripts = INITIAL_SCRIPTS.slice();
+            saveVaultStorage();
+          } else {
+            const parsed = JSON.parse(rawVault);
+            state.scripts = Array.isArray(parsed) ? parsed : [];
+          }
+        } catch (_e) {
+          state.scripts = INITIAL_SCRIPTS.slice();
+        }
+
+        try {
+          const rawAcc = localStorage.getItem(ACCOUNT_STORAGE_KEY);
+          if (rawAcc) {
+            const acc = JSON.parse(rawAcc);
+            if (acc && typeof acc === "object") {
+              state.account = {
+                signedIn: Boolean(acc.signedIn),
+                provider: acc.provider === "Apple" ? "Apple" : "Google",
+                name: String(acc.name || "Abas"),
+                email: String(acc.email || ""),
+                avatarColor: String(acc.avatarColor || "#22d3ee")
+              };
+            }
+          }
+        } catch (_e) {}
+      }
+
+      function saveVaultStorage() {
+        try {
+          localStorage.setItem(VAULT_STORAGE_KEY, JSON.stringify(state.scripts));
+        } catch (_e) {}
+      }
+
+      function saveAccountStorage() {
+        try {
+          localStorage.setItem(ACCOUNT_STORAGE_KEY, JSON.stringify(state.account));
+        } catch (_e) {}
+      }
+
+      function applyAccountUI() {
+        const avatarEl = document.getElementById("header-avatar");
+        const nameEl = document.getElementById("header-account-name");
+        const badgeEl = document.getElementById("active-session-badge");
+        const authorInp = document.getElementById("script-author-inp");
+
+        const displayName = state.account.name || "Abas";
+        const initial = displayName.trim().charAt(0).toUpperCase() || "A";
+
+        if (avatarEl) {
+          avatarEl.textContent = initial;
+          avatarEl.style.background = state.account.avatarColor || "#22d3ee";
+        }
+        if (nameEl) {
+          nameEl.textContent = state.account.signedIn
+            ? displayName + " (" + state.account.provider + ")"
+            : "تسجيل الدخول";
+        }
+        if (badgeEl) {
+          badgeEl.textContent = state.account.signedIn
+            ? "متصل عبر " + state.account.provider + ": " + displayName
+            : "المطور: " + displayName;
+        }
+        if (authorInp && !state.editingId) {
+          authorInp.value = displayName;
+        }
+      }
+
+      window.openAccountModal = function () {
+        const modal = document.getElementById("account-modal");
+        if (!modal) return;
+        state.authProviderChoice = state.account.provider || "Google";
+        state.avatarColorChoice = state.account.avatarColor || "#22d3ee";
+
+        const nameInp = document.getElementById("acc-name-inp");
+        const emailInp = document.getElementById("acc-email-inp");
+        if (nameInp) nameInp.value = state.account.name || "Abas";
+        if (emailInp) emailInp.value = state.account.email || "";
+
+        window.selectAuthProvider(state.authProviderChoice);
+        modal.classList.remove("hidden");
+      };
+
+      window.closeAccountModal = function () {
+        document.getElementById("account-modal")?.classList.add("hidden");
+      };
+
+      window.selectAuthProvider = function (provider) {
+        state.authProviderChoice = provider === "Apple" ? "Apple" : "Google";
+        document.getElementById("prov-btn-google")?.classList.toggle("active-provider", state.authProviderChoice === "Google");
+        document.getElementById("prov-btn-apple")?.classList.toggle("active-provider", state.authProviderChoice === "Apple");
+        const subBtn = document.getElementById("acc-submit-btn");
+        if (subBtn) subBtn.textContent = "متابعة عبر " + state.authProviderChoice;
+      };
+
+      window.pickAvatarColor = function (hex, btnEl) {
+        state.avatarColorChoice = hex;
+        document.querySelectorAll("#account-modal .tab-pill").forEach(function (el) {
+          el.classList.remove("active");
+        });
+        if (btnEl) btnEl.classList.add("active");
+      };
+
+      window.submitAccountSession = function (ev) {
+        if (ev && ev.preventDefault) ev.preventDefault();
+        const nameVal = (document.getElementById("acc-name-inp")?.value || "").trim() || "Abas";
+        const emailVal = (document.getElementById("acc-email-inp")?.value || "").trim();
+
+        state.account = {
+          signedIn: true,
+          provider: state.authProviderChoice,
+          name: nameVal,
+          email: emailVal,
+          avatarColor: state.avatarColorChoice || "#22d3ee"
+        };
+        saveAccountStorage();
+        applyAccountUI();
+        window.closeAccountModal();
+        notify("تم تسجيل الدخول عبر " + state.account.provider + " باسم " + nameVal, "success");
+      };
+
+      window.signOutAccountSession = function () {
+        state.account = {
+          signedIn: false,
+          provider: "Google",
+          name: "Abas",
+          email: "",
+          avatarColor: "#22d3ee"
+        };
+        saveAccountStorage();
+        applyAccountUI();
+        window.closeAccountModal();
+        notify("تم تسجيل الخروج.", "info");
+      };
+
+      /* =======================================================================
+         4. التنقل والأقسام والبطاقات
+         ======================================================================= */
+      window.switchSection = function (sec) {
+        const homeSec = document.getElementById("section-home");
+        const editorSec = document.getElementById("section-editor");
+        const navHome = document.getElementById("nav-home");
+        const navEditor = document.getElementById("nav-editor");
+
+        if (sec === "editor") {
+          homeSec?.classList.add("hidden");
+          editorSec?.classList.remove("hidden");
+          navHome?.classList.remove("active");
+          navEditor?.classList.add("active");
+          setupIDE();
+          refreshIDE();
+        } else {
+          editorSec?.classList.add("hidden");
+          homeSec?.classList.remove("hidden");
+          navEditor?.classList.remove("active");
+          navHome?.classList.add("active");
+          renderCardsGrid();
+        }
+
+        try {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        } catch (_e) {
+          window.scrollTo(0, 0);
+        }
+      };
+
+      window.selectCategory = function (cat) {
+        state.activeCategory = cat || "all";
+        document.querySelectorAll("#section-home .tab-pill").forEach(function (pill) {
+          pill.classList.toggle("active", pill.getAttribute("data-cat") === state.activeCategory);
+        });
+        renderCardsGrid();
+      };
+
+      function refreshCategoryCounts() {
+        const counts = { all: state.scripts.length, gui: 0, players: 0, tools: 0, welcome: 0 };
+        state.scripts.forEach(function (s) {
+          const c = s.category || "tools";
+          if (counts[c] !== undefined) counts[c]++;
+        });
+
+        Object.keys(counts).forEach(function (key) {
+          const el = document.getElementById("cnt-" + key);
+          if (el) el.textContent = String(counts[key]);
+        });
+        const navVaultCount = document.getElementById("nav-vault-count");
+        if (navVaultCount) navVaultCount.textContent = String(state.scripts.length);
+      }
+
+      window.renderCardsGrid = function () {
+        refreshCategoryCounts();
+        const grid = document.getElementById("scripts-cards-grid");
+        const searchVal = (document.getElementById("search-input")?.value || "").trim().toLowerCase();
+        if (!grid) return;
+
+        const filtered = state.scripts.filter(function (s) {
+          const catMatch = state.activeCategory === "all" || (s.category || "tools") === state.activeCategory;
+          const qMatch =
+            !searchVal ||
+            String(s.title || "").toLowerCase().indexOf(searchVal) !== -1 ||
+            String(s.author || "").toLowerCase().indexOf(searchVal) !== -1;
+          return catMatch && qMatch;
+        });
+
+        if (!filtered.length) {
+          grid.innerHTML =
+            '<div class="panel-card box-pad" style="grid-column:1 / -1; text-align:center; padding:30px 16px;">' +
+            '<h3 style="margin:0 0 6px;">لا توجد سكربتات في هذا القسم</h3>' +
+            '<p style="margin:0 0 12px; color:var(--text-muted); font-size:0.84rem;">اختر نوع سكربت من الأعلى لإنشاء سكربت جديد وحفظه.</p>' +
+            "</div>";
+          return;
+        }
+
+        grid.innerHTML = filtered
+          .map(function (scr) {
+            const codeText = String(scr.code || "");
+            const lines = codeText.split("\n");
+            const preview = lines
+              .filter(function (l) {
+                return l.trim() && l.indexOf("-- ====") !== 0;
+              })
+              .slice(0, 4)
+              .join("\n");
+
+            const typeObj = TYPE_META[scr.scriptType] || TYPE_META.empty;
+            const catName = CAT_LABELS[scr.category] || typeObj.label;
+
+            return (
+              '<article class="script-item-card">' +
+              "<div>" +
+              '<div class="card-meta-top">' +
+              '<span class="type-chip ' +
+              typeObj.badge +
+              '">' +
+              escapeHtml(typeObj.label) +
+              " • " +
+              escapeHtml(catName) +
+              "</span>" +
+              '<span style="font-family:var(--font-code); font-size:0.71rem; color:var(--text-muted);">' +
+              lines.length +
+              " سطر</span>" +
+              "</div>" +
+              "<h3>" +
+              escapeHtml(scr.title) +
+              "</h3>" +
+              '<div class="card-author">المطور: ' +
+              escapeHtml(scr.author || "Abas") +
+              "</div>" +
+              '<pre class="card-code-box">' +
+              escapeHtml(preview || "-- سكربت فارغ") +
+              "</pre>" +
+              "</div>" +
+              '<div class="card-actions-grid">' +
+              '<button type="button" class="btn btn-emerald btn-sm" onclick="shareScriptById(\'' +
+              scr.id +
+              '\')">مشاركة</button>' +
+              '<button type="button" class="btn btn-primary btn-sm" onclick="editScriptById(\'' +
+              scr.id +
+              '\')">تعديل</button>' +
+              '<button type="button" class="btn btn-secondary btn-sm" onclick="downloadScriptById(\'' +
+              scr.id +
+              '\')">تحميل</button>' +
+              '<button type="button" class="btn btn-danger btn-sm" onclick="promptDeleteScript(\'' +
+              scr.id +
+              '\')">حذف</button>' +
+              "</div>" +
+              "</article>"
+            );
+          })
+          .join("");
+      };
+
+      /* =======================================================================
+         5. فحص الأخطاء وتعديلها تلقائياً وترتيب الكود ("تعديل خطا")
+         ======================================================================= */
+      function colorizeLuau(code) {
+        const raw = String(code || "");
+        let out = escapeHtml(raw);
+        const saved = [];
+
+        out = out.replace(
+          /--[^\n]*|&quot;(?:\\.|[^&]|&(?!quot;))*&quot;|&#39;(?:\\.|[^&#]|&(?!#39;))*&#39;/g,
+          function (m) {
+            const token = "___TOK_" + saved.length + "___";
+            const cls = m.indexOf("--") === 0 ? "tok-com" : "tok-str";
+            saved.push('<span class="' + cls + '">' + m + "</span>");
+            return token;
+          }
+        );
+
+        out = out.replace(
+          /\b(local|function|end|if|then|else|elseif|for|in|do|while|repeat|until|return|break|continue|and|or|not)\b/g,
+          '<span class="tok-kw">$1</span>'
+        );
+        out = out.replace(/\b(true|false|nil)\b/g, '<span class="tok-bool">$1</span>');
+        out = out.replace(
+          /\b(game|workspace|script|Instance|Vector3|Vector2|CFrame|UDim2|UDim|Color3|Enum|task|math|string|table|Players|Workspace|ReplicatedStorage|ServerScriptService|TweenService|UserInputService|RunService|DataStoreService|StarterGui|VirtualUser)\b/g,
+          '<span class="tok-rbx">$1</span>'
+        );
+        out = out.replace(
+          /\b(print|warn|error|pcall|require|pairs|ipairs|tonumber|tostring|typeof|GetService|WaitForChild|FindFirstChild|Connect|SetCore|Create|Play)\b/g,
+          '<span class="tok-fn">$1</span>'
+        );
+        out = out.replace(/\b(\d+(?:\.\d+)?)\b/g, '<span class="tok-num">$1</span>');
+
+        for (let i = 0; i < saved.length; i++) {
+          out = out.replace("___TOK_" + i + "___", saved[i]);
+        }
+
+        return out + (raw.endsWith("\n") ? " " : "");
+      }
+
+      function checkLuauSyntax(code) {
+        const src = String(code || "");
+        if (!src.trim()) {
+          return { ok: true, msg: "المحرر فارغ — اكتب كود Lua / Luau للبدء." };
+        }
+
+        const clean = src
+          .replace(/--[^\n]*/g, "")
+          .replace(/"(?:\\.|[^"\\])*"/g, '""')
+          .replace(/'(?:\\.|[^'\\])*'/g, "''");
+
+        const lines = src.split("\n");
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i].replace(/--.*$/, "");
+          let dq = 0;
+          let sq = 0;
+          for (let j = 0; j < line.length; j++) {
+            if (line[j] === "\\" && j + 1 < line.length) {
+              j++;
+              continue;
+            }
+            if (line[j] === '"') dq++;
+            if (line[j] === "'") sq++;
+          }
+          if (dq % 2 !== 0) {
+            return { ok: false, msg: 'خطأ في السطر ' + (i + 1) + ': علامة تنصيص (") غير مغلقة.' };
+          }
+          if (sq % 2 !== 0) {
+            return { ok: false, msg: "خطأ في السطر " + (i + 1) + ": علامة تنصيص (') غير مغلقة." };
+          }
+        }
+
+        const stack = [];
+        const pairs = { "(": ")", "[": "]", "{": "}" };
+        const cleanLines = clean.split("\n");
+        for (let l = 0; l < cleanLines.length; l++) {
+          const row = cleanLines[l];
+          for (let c = 0; c < row.length; c++) {
+            const ch = row[c];
+            if (pairs[ch]) {
+              stack.push({ open: ch, close: pairs[ch], line: l + 1 });
+            } else if (ch === ")" || ch === "]" || ch === "}") {
+              if (!stack.length || stack[stack.length - 1].close !== ch) {
+                return { ok: false, msg: "خطأ في السطر " + (l + 1) + ": قوس إغلاق زائد '" + ch + "'." };
+              }
+              stack.pop();
+            }
+          }
+        }
+        if (stack.length) {
+          const top = stack[stack.length - 1];
+          return { ok: false, msg: "خطأ في السطر " + top.line + ": القوس '" + top.open + "' غير مغلق." };
+        }
+
+        const blockWords = clean.match(/\b(function|if|for|while|repeat|until|end)\b/g) || [];
+        const blockStack = [];
+        for (let k = 0; k < blockWords.length; k++) {
+          const w = blockWords[k];
+          if (w === "function" || w === "if" || w === "for" || w === "while" || w === "repeat") {
+            blockStack.push(w);
+          } else if (w === "end") {
+            if (!blockStack.length || blockStack[blockStack.length - 1] === "repeat") {
+              return { ok: false, msg: "خطأ نحوي: توجد كلمة 'end' زائدة بدون بداية بلوك." };
+            }
+            blockStack.pop();
+          } else if (w === "until") {
+            if (!blockStack.length || blockStack[blockStack.length - 1] !== "repeat") {
+              return { ok: false, msg: "خطأ نحوي: توجد كلمة 'until' بدون 'repeat'." };
+            }
+            blockStack.pop();
+          }
+        }
+        if (blockStack.length > 0) {
+          const lastOpen = blockStack[blockStack.length - 1];
+          const closerNeeded = lastOpen === "repeat" ? "until" : "end";
+          return {
+            ok: false,
+            msg: "ينقص الكود (" + blockStack.length + ") كلمة '" + closerNeeded + "' لإغلاق البلوك."
+          };
+        }
+
+        return { ok: true, msg: "الكود سليم! لا توجد أخطاء نحوية." };
+      }
+
+      /**
+       * يصلح أخطاء Lua / Luau الشائعة تلقائياً ويرتب المسافات البادئة للكود بالكامل
+       */
+      function repairAndFormatLuau(rawCode) {
+        const fixes = [];
+        let text = String(rawCode || "").replace(/\r\n/g, "\n");
+        if (!text.trim()) {
+          return { code: "", fixes: ["المحرر فارغ."] };
+        }
+
+        // 1. إغلاق علامات التنصيص غير المغلقة في كل سطر
+        let closedQuotes = 0;
+        text = text
+          .split("\n")
+          .map(function (line) {
+            const commentIdx = line.indexOf("--");
+            const codePart = commentIdx === -1 ? line : line.slice(0, commentIdx);
+            const commentPart = commentIdx === -1 ? "" : line.slice(commentIdx);
+            let dq = 0;
+            let sq = 0;
+            for (let i = 0; i < codePart.length; i++) {
+              if (codePart[i] === "\\" && i + 1 < codePart.length) {
+                i++;
+                continue;
+              }
+              if (codePart[i] === '"') dq++;
+              if (codePart[i] === "'") sq++;
+            }
+            let fixedCodePart = codePart;
+            if (dq % 2 !== 0) {
+              fixedCodePart += '"';
+              closedQuotes++;
+            }
+            if (sq % 2 !== 0) {
+              fixedCodePart += "'";
+              closedQuotes++;
+            }
+            return fixedCodePart + commentPart;
+          })
+          .join("\n");
+
+        if (closedQuotes > 0) {
+          fixes.push("إغلاق " + closedQuotes + " علامة تنصيص ناقصة");
+        }
+
+        // 2. موازنة الأقواس (), [], {} وحذف أقواس الإغلاق الزائدة أو إغلاق الناقصة
+        const pairs = { "(": ")", "[": "]", "{": "}" };
+        const closingSet = { ")": true, "]": true, "}": true };
+        const openStack = [];
+        let removedExtraClosers = 0;
+        let outBalanced = "";
+
+        for (let i = 0; i < text.length; i++) {
+          const ch = text[i];
+          if (ch === "-" && text[i + 1] === "-") {
+            const eol = text.indexOf("\n", i);
+            if (eol === -1) {
+              outBalanced += text.slice(i);
+              i = text.length;
+              break;
+            } else {
+              outBalanced += text.slice(i, eol + 1);
+              i = eol;
+              continue;
+            }
+          }
+          if (ch === '"' || ch === "'") {
+            const quote = ch;
+            outBalanced += ch;
+            i++;
+            while (i < text.length) {
+              outBalanced += text[i];
+              if (text[i] === "\\" && i + 1 < text.length) {
+                i++;
+                outBalanced += text[i];
+              } else if (text[i] === quote) {
+                break;
+              }
+              i++;
+            }
+            continue;
+          }
+
+          if (pairs[ch]) {
+            openStack.push(pairs[ch]);
+            outBalanced += ch;
+          } else if (closingSet[ch]) {
+            const expected = openStack[openStack.length - 1];
+            if (expected === ch) {
+              openStack.pop();
+              outBalanced += ch;
+            } else if (openStack.indexOf(ch) !== -1) {
+              while (openStack.length && openStack[openStack.length - 1] !== ch) {
+                outBalanced += openStack.pop();
+              }
+              if (openStack.length) openStack.pop();
+              outBalanced += ch;
+            } else {
+              removedExtraClosers++;
+            }
+          } else {
+            outBalanced += ch;
+          }
+        }
+
+        if (removedExtraClosers > 0) {
+          fixes.push("إزالة " + removedExtraClosers + " قوس إغلاق زائد");
+        }
+        if (openStack.length > 0) {
+          fixes.push("إغلاق " + openStack.length + " قوس غير مغلق");
+          while (openStack.length > 0) {
+            outBalanced += openStack.pop();
+          }
+        }
+
+        // 3. موازنة كتل function / if / for / while / repeat مع end / until
+        const cleanForBlocks = outBalanced
+          .replace(/--[^\n]*/g, "")
+          .replace(/"(?:\\.|[^"\\])*"/g, '""')
+          .replace(/'(?:\\.|[^'\\])*'/g, "''");
+
+        const tokens = cleanForBlocks.match(/\b(function|if|for|while|repeat|until|end)\b/g) || [];
+        const bStack = [];
+        let extraEnds = 0;
+        let extraUntils = 0;
+
+        for (let t = 0; t < tokens.length; t++) {
+          const tk = tokens[t];
+          if (tk === "function" || tk === "if" || tk === "for" || tk === "while" || tk === "repeat") {
+            bStack.push(tk);
+          } else if (tk === "end") {
+            if (bStack.length > 0 && bStack[bStack.length - 1] !== "repeat") bStack.pop();
+            else extraEnds++;
+          } else if (tk === "until") {
+            if (bStack.length > 0 && bStack[bStack.length - 1] === "repeat") bStack.pop();
+            else extraUntils++;
+          }
+        }
+
+        let formattedBody = outBalanced;
+        if (extraEnds > 0) {
+          let toDrop = extraEnds;
+          const revLines = formattedBody.split("\n").reverse();
+          formattedBody = revLines
+            .filter(function (ln) {
+              if (toDrop > 0 && /^\s*end\s*(--.*)?$/.test(ln)) {
+                toDrop--;
+                return false;
+              }
+              return true;
+            })
+            .reverse()
+            .join("\n");
+          fixes.push("إزالة " + extraEnds + " كلمة end زائدة");
+        }
+
+        if (extraUntils > 0) {
+          let toDropU = extraUntils;
+          const revLinesU = formattedBody.split("\n").reverse();
+          formattedBody = revLinesU
+            .filter(function (ln) {
+              if (toDropU > 0 && /^\s*until\b.*$/.test(ln)) {
+                toDropU--;
+                return false;
+              }
+              return true;
+            })
+            .reverse()
+            .join("\n");
+          fixes.push("إزالة " + extraUntils + " كلمة until زائدة");
+        }
+
+        if (bStack.length > 0) {
+          let addedEnds = 0;
+          let addedUntils = 0;
+          while (bStack.length > 0) {
+            const topBlock = bStack.pop();
+            if (topBlock === "repeat") {
+              formattedBody += "\nuntil true";
+              addedUntils++;
+            } else {
+              formattedBody += "\nend";
+              addedEnds++;
+            }
+          }
+          if (addedEnds > 0) fixes.push("إضافة " + addedEnds + " كلمة end ناقصة");
+          if (addedUntils > 0) fixes.push("إضافة " + addedUntils + " كلمة until ناقصة");
+        }
+
+        // 4. ترتيب المسافات البادئة (Indentation) وتنسيق الكود بالكامل
+        const rawLines = formattedBody.split("\n");
+        let indentLevel = 0;
+        const indentedLines = [];
+
+        for (let idx = 0; idx < rawLines.length; idx++) {
+          const trimmed = rawLines[idx].trim();
+          if (!trimmed) {
+            if (indentedLines.length > 0 && indentedLines[indentedLines.length - 1] !== "") {
+              indentedLines.push("");
+            }
+            continue;
+          }
+
+          if (/^(end|else|elseif|until)\b/.test(trimmed)) {
+            indentLevel = Math.max(0, indentLevel - 1);
+          }
+
+          const pad = "\t".repeat(indentLevel);
+          indentedLines.push(pad + trimmed);
+
+          const noComment = trimmed.replace(/--.*$/, "").trim();
+          const opensBlock =
+            /\b(then|do)\s*$/.test(noComment) ||
+            /\bfunction\s*[a-zA-Z0-9_.:]*\s*\([^)]*\)\s*$/.test(noComment) ||
+            /\brepeat\s*$/.test(noComment);
+          const isSingleLineBlock =
+            /\b(if|for|while|function)\b/.test(noComment) && /\bend\s*$/.test(noComment);
+
+          if (opensBlock && !isSingleLineBlock) {
+            indentLevel++;
+          }
+        }
+
+        fixes.push("ترتيب المسافات وتنسيق الكود");
+
+        return {
+          code: indentedLines.join("\n").replace(/\n{3,}/g, "\n\n").trim() + "\n",
+          fixes: fixes
+        };
+      }
+
+      window.autoFixAndFormatCode = function (formatOnly) {
+        setupIDE();
+        const ta = document.getElementById("ide-code-input");
+        const reportBox = document.getElementById("fix-report-box");
+        if (!ta) return;
+
+        const beforeCheck = checkLuauSyntax(ta.value);
+        if (formatOnly && beforeCheck.ok && !ta.value.trim()) {
+          notify("المحرر فارغ.", "info");
+          return;
+        }
+
+        const result = repairAndFormatLuau(ta.value);
+        ta.value = result.code;
+        refreshIDE();
+
+        if (reportBox) {
+          reportBox.textContent = "تم التنفيذ: " + result.fixes.join(" • ");
+          reportBox.classList.remove("hidden");
+        }
+
+        notify(formatOnly ? "تم ترتيب الكود بنجاح." : "تم تعديل الخطأ وترتيب الكود تلقائياً!", "success");
+      };
+
+      /* =======================================================================
+         6. الإكمال التلقائي واختصارات المحرر
+         ======================================================================= */
+      function gatherUserIdentifiers(code) {
+        const items = [];
+        const seen = {};
+        const varRe = /\blocal\s+([a-zA-Z_][a-zA-Z0-9_]*)/g;
+        const fnRe = /\bfunction\s+([a-zA-Z_][a-zA-Z0-9_.:]*)/g;
+        let m;
+
+        while ((m = varRe.exec(code)) !== null) {
+          if (m[1] !== "function" && !seen[m[1]]) {
+            seen[m[1]] = true;
+            items.push({ token: m[1], kind: "Local", note: "متغير" });
+          }
+        }
+        while ((m = fnRe.exec(code)) !== null) {
+          if (!seen[m[1]]) {
+            seen[m[1]] = true;
+            items.push({ token: m[1] + "()", kind: "Func", note: "دالة" });
+          }
+        }
+        return items;
+      }
+
+      let suggestList = [];
+      let suggestIndex = 0;
+
+      function syncActiveLine() {
+        const ta = document.getElementById("ide-code-input");
+        const bar = document.getElementById("ide-line-bar");
+        if (!ta || !bar) return;
+        const lineNo = ta.value.slice(0, ta.selectionStart || 0).split("\n").length - 1;
+        bar.style.top = 12 + lineNo * 21.45 - ta.scrollTop + "px";
+      }
+
+      function refreshIDE() {
+        const ta = document.getElementById("ide-code-input");
+        const view = document.getElementById("ide-syntax-view");
+        const gutter = document.getElementById("ide-line-numbers");
+        const errBar = document.getElementById("ide-error-bar");
+        const errText = document.getElementById("ide-error-text");
+        const fixBtn = document.getElementById("fix-error-btn");
+        const statsText = document.getElementById("ide-stats-text");
+        if (!ta || !view || !gutter) return;
+
+        const txt = ta.value;
+        view.innerHTML = colorizeLuau(txt);
+
+        const count = txt.split("\n").length;
+        let linesStr = "";
+        for (let i = 1; i <= count; i++) {
+          linesStr += i + (i < count ? "\n" : "");
+        }
+        gutter.textContent = linesStr;
+
+        if (statsText) {
+          statsText.textContent = count + " سطر | " + txt.length + " حرف";
+        }
+
+        const check = checkLuauSyntax(txt);
+        if (errBar && errText) {
+          errText.textContent = check.msg;
+          errBar.className = "lint-bar " + (check.ok ? "ok" : "err");
+        }
+        if (fixBtn) {
+          fixBtn.classList.toggle("hidden", check.ok);
+        }
+        syncActiveLine();
+      }
+
+      function hideSuggestions() {
+        document.getElementById("ide-suggest-menu")?.classList.add("hidden");
+        suggestList = [];
+        suggestIndex = 0;
+      }
+
+      function showSuggestions(forceOpen) {
+        const ta = document.getElementById("ide-code-input");
+        const menu = document.getElementById("ide-suggest-menu");
+        if (!ta || !menu) return;
+
+        const pos = ta.selectionStart || 0;
+        const before = ta.value.slice(0, pos);
+        const match = before.match(/([a-zA-Z0-9_:.]+)$/);
+        const query = match ? match[1].toLowerCase() : "";
+
+        if (!forceOpen && query.length < 1) {
+          hideSuggestions();
+          return;
+        }
+
+        const allItems = gatherUserIdentifiers(ta.value).concat(LUAU_API_SUGGESTIONS);
+        suggestList = allItems
+          .filter(function (item) {
+            if (!query) return true;
+            return item.token.toLowerCase().indexOf(query) !== -1 && item.token.toLowerCase() !== query;
+          })
+          .slice(0, 10);
+
+        if (!suggestList.length) {
+          hideSuggestions();
+          return;
+        }
+
+        suggestIndex = 0;
+        const linesBefore = before.split("\n");
+        const lastLine = linesBefore[linesBefore.length - 1];
+        menu.style.top = Math.min(Math.max(linesBefore.length * 21.5 + 16 - ta.scrollTop, 24), 185) + "px";
+        menu.style.left = Math.min(Math.max(lastLine.length * 7.8 + 14 - ta.scrollLeft, 12), 180) + "px";
+        menu.classList.remove("hidden");
+        paintSuggestions();
+      }
+
+      function paintSuggestions() {
+        const menu = document.getElementById("ide-suggest-menu");
+        if (!menu) return;
+        menu.innerHTML = suggestList
+          .map(function (item, idx) {
+            return (
+              '<div class="ac-option' +
+              (idx === suggestIndex ? " selected" : "") +
+              '" data-idx="' +
+              idx +
+              '">' +
+              '<span><span class="ac-badge">' +
+              escapeHtml(item.kind) +
+              "</span>" +
+              escapeHtml(item.token.split("\n")[0]) +
+              "</span>" +
+              '<span class="ac-note">' +
+              escapeHtml(item.note) +
+              "</span>" +
+              "</div>"
+            );
+          })
+          .join("");
+
+        menu.querySelectorAll(".ac-option").forEach(function (el) {
+          el.addEventListener("mousedown", function (e) {
+            e.preventDefault();
+            const i = Number(el.getAttribute("data-idx"));
+            if (suggestList[i]) pickSuggestionToken(suggestList[i].token);
+          });
+        });
+      }
+
+      function pickSuggestionToken(token) {
+        const ta = document.getElementById("ide-code-input");
+        if (!ta) return;
+        const pos = ta.selectionStart || 0;
+        const before = ta.value.slice(0, pos);
+        const after = ta.value.slice(pos);
+        const nextBefore = /([a-zA-Z0-9_:.]+)$/.test(before)
+          ? before.replace(/([a-zA-Z0-9_:.]+)$/, token)
+          : before + token;
+
+        ta.value = nextBefore + after;
+        const hole = token.indexOf("\n\t\n");
+        if (hole !== -1) {
+          const startPos = nextBefore.length - token.length;
+          ta.selectionStart = ta.selectionEnd = startPos + hole + 2;
+        } else {
+          ta.selectionStart = ta.selectionEnd = nextBefore.length;
+        }
+        hideSuggestions();
+        ta.focus();
+        refreshIDE();
+      }
+
+      function setupIDE() {
+        if (state.ideReady) return;
+        const ta = document.getElementById("ide-code-input");
+        const view = document.getElementById("ide-syntax-view");
+        const gutter = document.getElementById("ide-line-numbers");
+        const menu = document.getElementById("ide-suggest-menu");
+        const presetsBox = document.getElementById("editor-presets-list");
+        if (!ta || !view || !gutter) return;
+
+        state.ideReady = true;
+
+        if (presetsBox) {
+          presetsBox.innerHTML = PRESET_SNIPPETS.map(function (p, i) {
+            return (
+              '<div class="preset-card">' +
+              "<h4>" +
+              escapeHtml(p.title) +
+              "</h4>" +
+              "<p>" +
+              escapeHtml(p.desc) +
+              "</p>" +
+              '<button type="button" class="btn btn-secondary btn-sm" onclick="applyPresetByIndex(' +
+              i +
+              ')">إدراج الكود</button>' +
+              "</div>"
+            );
+          }).join("");
+        }
+
+        ta.addEventListener("scroll", function () {
+          view.scrollTop = ta.scrollTop;
+          view.scrollLeft = ta.scrollLeft;
+          gutter.scrollTop = ta.scrollTop;
+          syncActiveLine();
+        });
+
+        ta.addEventListener("click", syncActiveLine);
+        ta.addEventListener("keyup", function (e) {
+          if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].indexOf(e.key) !== -1) {
+            syncActiveLine();
+          }
+        });
+
+        ta.addEventListener("input", function () {
+          refreshIDE();
+          showSuggestions(false);
+        });
+
+        ta.addEventListener("keydown", function (e) {
+          if ((e.ctrlKey || e.metaKey) && e.code === "Space") {
+            e.preventDefault();
+            showSuggestions(true);
+            return;
+          }
+
+          if (menu && !menu.classList.contains("hidden") && suggestList.length > 0) {
+            if (e.key === "ArrowDown") {
+              e.preventDefault();
+              suggestIndex = (suggestIndex + 1) % suggestList.length;
+              paintSuggestions();
+              return;
+            }
+            if (e.key === "ArrowUp") {
+              e.preventDefault();
+              suggestIndex = (suggestIndex - 1 + suggestList.length) % suggestList.length;
+              paintSuggestions();
+              return;
+            }
+            if (e.key === "Enter" || e.key === "Tab") {
+              e.preventDefault();
+              pickSuggestionToken(suggestList[suggestIndex].token);
+              return;
+            }
+            if (e.key === "Escape") {
+              e.preventDefault();
+              hideSuggestions();
+              return;
+            }
+          }
+
+          if (e.key === "Tab") {
+            e.preventDefault();
+            const s = ta.selectionStart || 0;
+            const end = ta.selectionEnd || 0;
+            ta.value = ta.value.slice(0, s) + "\t" + ta.value.slice(end);
+            ta.selectionStart = ta.selectionEnd = s + 1;
+            refreshIDE();
+            return;
+          }
+
+          if (e.key === "Enter" && ta.selectionStart === ta.selectionEnd) {
+            const pos = ta.selectionStart || 0;
+            const before = ta.value.slice(0, pos);
+            const after = ta.value.slice(pos);
+            const lines = before.split("\n");
+            const curLine = lines[lines.length - 1];
+            const indent = (curLine.match(/^(\s*)/) || ["", ""])[1];
+            const trimmed = curLine.trim();
+
+            const opens =
+              /\b(then|do)\s*$/.test(trimmed) ||
+              /\bfunction\s*[a-zA-Z0-9_.:]*\s*\([^)]*\)\s*$/.test(trimmed);
+
+            if (opens) {
+              e.preventDefault();
+              const inner = indent + "\t";
+              ta.value = before + "\n" + inner + "\n" + indent + "end" + after;
+              ta.selectionStart = ta.selectionEnd = pos + 1 + inner.length;
+              refreshIDE();
+              return;
+            } else if (indent.length > 0) {
+              e.preventDefault();
+              ta.value = before + "\n" + indent + after;
+              ta.selectionStart = ta.selectionEnd = pos + 1 + indent.length;
+              refreshIDE();
+              return;
+            }
+          }
+
+          const pairs = { "(": ")", "[": "]", "{": "}", '"': '"', "'": "'" };
+          if (pairs[e.key] && ta.selectionStart === ta.selectionEnd) {
+            const pos = ta.selectionStart || 0;
+            const next = ta.value.charAt(pos);
+            if (!next || /\s|[)\]}]/.test(next)) {
+              e.preventDefault();
+              ta.value = ta.value.slice(0, pos) + e.key + pairs[e.key] + ta.value.slice(pos);
+              ta.selectionStart = ta.selectionEnd = pos + 1;
+              refreshIDE();
+            }
+          }
+        });
+
+        ta.addEventListener("blur", function () {
+          setTimeout(hideSuggestions, 140);
+        });
+      }
+
+      window.insertSnippet = function (snippet) {
+        setupIDE();
+        const ta = document.getElementById("ide-code-input");
+        if (!ta) return;
+        const s = ta.selectionStart || 0;
+        const e = ta.selectionEnd || 0;
+        ta.value = ta.value.slice(0, s) + snippet + ta.value.slice(e);
+        ta.selectionStart = ta.selectionEnd = s + snippet.length;
+        ta.focus();
+        refreshIDE();
+      };
+
+      window.applyPresetByIndex = function (idx) {
+        const preset = PRESET_SNIPPETS[idx];
+        if (!preset) return;
+        const cur = document.getElementById("ide-code-input")?.value || "";
+        window.insertSnippet((cur ? "\n" : "") + preset.code);
+        notify("تم إدراج: " + preset.title, "info");
+      };
+
+      window.clearCodeEditor = function () {
+        const ta = document.getElementById("ide-code-input");
+        if (!ta) return;
+        ta.value = "";
+        document.getElementById("fix-report-box")?.classList.add("hidden");
+        ta.focus();
+        refreshIDE();
+        notify("تم تفريغ المحرر.", "info");
+      };
+
+      /* =======================================================================
+         7. الإنشاء والتعديل والحفظ والمشاركة وصفحة الزائر
+         ======================================================================= */
+      window.chooseScriptType = function (typeKey, fillTemplate) {
+        const key = TYPE_META[typeKey] ? typeKey : "empty";
+        state.selectedType = key;
+
+        ["empty", "server", "local", "module"].forEach(function (k) {
+          document.getElementById("pick-" + k)?.classList.toggle("selected", k === key);
+        });
+
+        if (key === "empty") {
+          const hChk = document.getElementById("opt-add-header");
+          const nChk = document.getElementById("opt-add-notif");
+          if (hChk) hChk.checked = false;
+          if (nChk) nChk.checked = false;
+        }
+
+        if (fillTemplate) {
+          setupIDE();
+          const ta = document.getElementById("ide-code-input");
+          if (ta) {
+            ta.value = TYPE_META[key].code;
+            document.getElementById("fix-report-box")?.classList.add("hidden");
+            refreshIDE();
+          }
+        }
+      };
+
+      window.openNewScriptEditor = function (typeKey) {
+        const chosen = TYPE_META[typeKey] ? typeKey : "empty";
+        state.editingId = null;
+        window.switchSection("editor");
+
+        const sub = document.getElementById("editor-status-sub");
+        const titleInp = document.getElementById("script-title-inp");
+        const catSel = document.getElementById("script-cat-sel");
+        const copyInp = document.getElementById("script-copy-label-inp");
+        const authorInp = document.getElementById("script-author-inp");
+        const welcomeInp = document.getElementById("script-welcome-inp");
+
+        if (sub) sub.textContent = "إنشاء جديد: " + TYPE_META[chosen].label;
+        if (titleInp) titleInp.value = "";
+        if (catSel) catSel.value = chosen === "empty" ? "tools" : chosen === "local" ? "players" : "tools";
+        if (copyInp) copyInp.value = "نسخ السكربت";
+        if (authorInp) authorInp.value = state.account.name || "Abas";
+        if (welcomeInp) welcomeInp.value = "مرحباً بك! تم تحميل السكربت عبر منصة Abas script.";
+
+        window.chooseScriptType(chosen, true);
+        document.getElementById("ide-code-input")?.focus();
+      };
+
+      window.editScriptById = function (id) {
+        const scr = state.scripts.find(function (s) {
+          return s.id === id;
+        });
+        if (!scr) return;
+
+        state.editingId = scr.id;
+        window.switchSection("editor");
+
+        window.chooseScriptType(scr.scriptType || "empty", false);
+        const hChk = document.getElementById("opt-add-header");
+        const nChk = document.getElementById("opt-add-notif");
+        if (hChk) hChk.checked = false;
+        if (nChk) nChk.checked = false;
+
+        const sub = document.getElementById("editor-status-sub");
+        const titleInp = document.getElementById("script-title-inp");
+        const catSel = document.getElementById("script-cat-sel");
+        const copyInp = document.getElementById("script-copy-label-inp");
+        const authorInp = document.getElementById("script-author-inp");
+        const welcomeInp = document.getElementById("script-welcome-inp");
+        const ta = document.getElementById("ide-code-input");
+
+        if (sub) sub.textContent = "تعديل السكربت: " + scr.title;
+        if (titleInp) titleInp.value = scr.title || "";
+        if (catSel) catSel.value = scr.category || "tools";
+        if (copyInp) copyInp.value = scr.copyLabel || "نسخ السكربت";
+        if (authorInp) authorInp.value = scr.author || "Abas";
+        if (welcomeInp) welcomeInp.value = scr.welcomeMessage || "";
+        if (ta) ta.value = scr.code || "";
+
+        document.getElementById("fix-report-box")?.classList.add("hidden");
+        refreshIDE();
+        notify("تم فتح السكربت للتعديل.", "info");
+      };
+
+      function buildWelcomeHeader(title, author, welcome, withNotif) {
+        const safeTitle = title.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+        const safeWelcome = welcome.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+        let block =
+          "-- ==========================================================\n" +
+          "-- Abas script | " + title + " (" + author + ")\n" +
+          "-- " + welcome + "\n" +
+          "-- ==========================================================\n";
+        if (withNotif) {
+          block +=
+            "pcall(function()\n" +
+            '\tgame:GetService("StarterGui"):SetCore("SendNotification", {\n' +
+            '\t\tTitle = "Abas script | ' + safeTitle + '",\n' +
+            '\t\tText = "' + safeWelcome + '",\n' +
+            "\t\tDuration = 5\n" +
+            "\t})\n" +
+            "end)\n";
+        }
+        return block + "\n";
+      }
+
+      function persistEditorScript() {
+        setupIDE();
+        const titleInp = document.getElementById("script-title-inp");
+        const catSel = document.getElementById("script-cat-sel");
+        const copyInp = document.getElementById("script-copy-label-inp");
+        const authorInp = document.getElementById("script-author-inp");
+        const welcomeInp = document.getElementById("script-welcome-inp");
+        const hChk = document.getElementById("opt-add-header");
+        const nChk = document.getElementById("opt-add-notif");
+        const ta = document.getElementById("ide-code-input");
+
+        const title = (titleInp?.value || "").trim();
+        if (!title) {
+          notify("يرجى إدخال اسم السكربت أولاً.", "error");
+          titleInp?.focus();
+          return null;
+        }
+
+        const author = (authorInp?.value || "").trim() || state.account.name || "Abas";
+        const welcome =
+          (welcomeInp?.value || "").trim() ||
+          "مرحباً بك! تم تحميل السكربت عبر منصة Abas script.";
+
+        let code = ta ? ta.value : "";
+        if (hChk && hChk.checked) {
+          const header = buildWelcomeHeader(title, author, welcome, Boolean(nChk && nChk.checked));
+          if (code.indexOf("-- ==========================================================") !== 0) {
+            code = header + code;
+            if (ta) {
+              ta.value = code;
+              refreshIDE();
+            }
+          }
+        }
+
+        const now = Date.now();
+        const id = state.editingId || "scr_" + now + "_" + Math.floor(Math.random() * 1000);
+        const item = {
+          id: id,
+          title: title,
+          scriptType: state.selectedType || "empty",
+          category: catSel?.value || "tools",
+          author: author,
+          copyLabel: (copyInp?.value || "").trim() || "نسخ السكربت",
+          welcomeMessage: welcome,
+          code: code,
+          updatedAt: now
+        };
+
+        const idx = state.scripts.findIndex(function (s) {
+          return s.id === id;
+        });
+        if (idx !== -1) state.scripts[idx] = item;
+        else state.scripts.unshift(item);
+
+        state.editingId = id;
+        saveVaultStorage();
+        refreshCategoryCounts();
+        return item;
+      }
+
+      window.saveAndShareLink = function () {
+        const item = persistEditorScript();
+        if (!item) return;
+        const encoded = packSharePayload(item);
+        if (!encoded) {
+          notify("تعذر إنشاء رابط المشاركة.", "error");
+          return;
+        }
+        try {
+          window.location.hash = SHARE_HASH_PREFIX.slice(1) + encoded;
+        } catch (_e) {}
+        const shareUrl = window.location.origin + window.location.pathname + SHARE_HASH_PREFIX + encoded;
+        copyToClipboard(shareUrl);
+        showVisitorPage(item, true);
+        notify("تم حفظ السكربت ونسخ رابط المشاركة!", "success");
+      };
+
+      window.shareScriptById = function (id) {
+        const scr = state.scripts.find(function (s) {
+          return s.id === id;
+        });
+        if (!scr) return;
+        const encoded = packSharePayload(scr);
+        if (!encoded) return;
+        try {
+          window.location.hash = SHARE_HASH_PREFIX.slice(1) + encoded;
+        } catch (_e) {}
+        const shareUrl = window.location.origin + window.location.pathname + SHARE_HASH_PREFIX + encoded;
+        copyToClipboard(shareUrl);
+        showVisitorPage(scr, true);
+        notify("تم نسخ رابط المشاركة!", "success");
+      };
+
+      window.downloadScriptById = function (id) {
+        const scr = state.scripts.find(function (s) {
+          return s.id === id;
+        });
+        if (!scr) return;
+        saveLuaFile(scr.title, scr.code);
+      };
+
+      window.downloadCurrentEditorLua = function () {
+        setupIDE();
+        const title = document.getElementById("script-title-inp")?.value.trim() || "Abas_Roblox_Script";
+        const code = document.getElementById("ide-code-input")?.value || "";
+        saveLuaFile(title, code);
+      };
+
+      window.promptDeleteScript = function (id) {
+        state.pendingDeleteId = id;
+        document.getElementById("confirm-delete-modal")?.classList.remove("hidden");
+      };
+
+      window.cancelDeleteAction = function () {
+        state.pendingDeleteId = null;
+        document.getElementById("confirm-delete-modal")?.classList.add("hidden");
+      };
+
+      window.executeDeleteAction = function () {
+        if (!state.pendingDeleteId) return;
+        const target = state.pendingDeleteId;
+        state.scripts = state.scripts.filter(function (s) {
+          return s.id !== target;
+        });
+        if (state.editingId === target) state.editingId = null;
+        saveVaultStorage();
+        window.cancelDeleteAction();
+        renderCardsGrid();
+        notify("تم حذف السكربت.", "success");
+      };
+
+      function showVisitorPage(dataObj, justShared) {
+        state.visitorData = dataObj;
+
+        document.getElementById("main-shell")?.classList.add("hidden");
+        document.getElementById("visitor-shell")?.classList.remove("hidden");
+
+        const banner = document.getElementById("share-copied-banner");
+        if (banner) banner.classList.toggle("hidden", !justShared);
+
+        const errCard = document.getElementById("visitor-error-card");
+        const contentCard = document.getElementById("visitor-script-card");
+
+        if (!dataObj) {
+          errCard?.classList.remove("hidden");
+          contentCard?.classList.add("hidden");
+          return;
+        }
+
+        errCard?.classList.add("hidden");
+        contentCard?.classList.remove("hidden");
+
+        const codeStr = String(dataObj.code || "");
+        const lines = codeStr.split("\n");
+        const typeMeta = TYPE_META[dataObj.scriptType] || TYPE_META.empty;
+
+        const vWelcome = document.getElementById("v-welcome");
+        const vBadge = document.getElementById("v-type-badge");
+        const vTitle = document.getElementById("v-title");
+        const vAuthor = document.getElementById("v-author");
+        const vLines = document.getElementById("v-lines");
+        const vDate = document.getElementById("v-date");
+        const vCopyLbl = document.getElementById("v-copy-btn-text");
+        const vCode = document.getElementById("v-code");
+        const vGutter = document.getElementById("v-gutter");
+
+        if (vWelcome) vWelcome.textContent = dataObj.welcomeMessage || "مرحباً بك في Abas script!";
+        if (vBadge) {
+          vBadge.className = "type-chip " + typeMeta.badge;
+          vBadge.textContent = typeMeta.label;
+        }
+        if (vTitle) vTitle.textContent = dataObj.title || "سكربت روبلكس";
+        if (vAuthor) vAuthor.textContent = "المطور: " + (dataObj.author || "Abas");
+        if (vLines) vLines.textContent = lines.length + " سطر";
+        if (vDate) {
+          try {
+            vDate.textContent = new Date(dataObj.updatedAt || Date.now()).toLocaleDateString("ar");
+          } catch (_e) {
+            vDate.textContent = "";
+          }
+        }
+        if (vCopyLbl) vCopyLbl.textContent = dataObj.copyLabel || "نسخ السكربت";
+        if (vCode) vCode.innerHTML = colorizeLuau(codeStr || "-- سكربت فارغ");
+        if (vGutter) {
+          let nums = "";
+          for (let i = 1; i <= lines.length; i++) {
+            nums += i + (i < lines.length ? "\n" : "");
+          }
+          vGutter.textContent = nums;
+        }
+      }
+
+      window.copyVisitorScript = function () {
+        if (!state.visitorData) return;
+        copyToClipboard(state.visitorData.code || "");
+        const lbl = document.getElementById("v-copy-btn-text");
+        const orig = state.visitorData.copyLabel || "نسخ السكربت";
+        if (lbl) {
+          lbl.textContent = "تم النسخ ✓";
+          setTimeout(function () {
+            if (lbl) lbl.textContent = orig;
+          }, 2000);
+        }
+        notify("تم نسخ السكربت.", "success");
+      };
+
+      window.downloadVisitorScript = function () {
+        if (!state.visitorData) return;
+        saveLuaFile(state.visitorData.title, state.visitorData.code || "");
+      };
+
+      window.copySharePageLink = function () {
+        copyToClipboard(window.location.href);
+        notify("تم نسخ رابط الصفحة.", "success");
+      };
+
+      window.exitVisitorToHome = function () {
+        try {
+          if (window.history && window.history.replaceState) {
+            window.history.replaceState(null, "", window.location.pathname + window.location.search);
+          } else {
+            window.location.hash = "";
+          }
+        } catch (_e) {}
+
+        document.getElementById("visitor-shell")?.classList.add("hidden");
+        document.getElementById("main-shell")?.classList.remove("hidden");
+        window.switchSection("home");
+      };
+
+      /* =======================================================================
+         8. التوجيه الفوري عند فتح الصفحة أو تغيير الرابط
+         ======================================================================= */
+      function checkUrlShareRoute() {
+        try {
+          const h = String(window.location.hash || "");
+          if (h.indexOf(SHARE_HASH_PREFIX) === 0) {
+            const payload = h.slice(SHARE_HASH_PREFIX.length);
+            showVisitorPage(unpackSharePayload(payload), false);
+            return true;
+          }
+        } catch (_e) {}
+        return false;
+      }
+
+      function startApp() {
+        loadStoredState();
+        applyAccountUI();
+        renderCardsGrid();
+        if (!checkUrlShareRoute()) {
+          document.getElementById("visitor-shell")?.classList.add("hidden");
+          document.getElementById("main-shell")?.classList.remove("hidden");
+          window.switchSection("home");
+        }
+      }
+
+      window.addEventListener("hashchange", function () {
+        if (!checkUrlShareRoute()) {
+          document.getElementById("visitor-shell")?.classList.add("hidden");
+          document.getElementById("main-shell")?.classList.remove("hidden");
+        }
+      });
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", startApp);
+      } else {
+        startApp();
+      }
+    })();
+  </script>
+</body>
+</html>
